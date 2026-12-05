@@ -170,9 +170,10 @@ on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
 
 ```js
 let permissionMode  // inside register()
+const isBypass = async $ => permissionMode !== undefined ? permissionMode === 'bypassPermissions' : (await $.settings.read({ key: 'permissions' }).catch(() => undefined))?.defaultMode === 'bypassPermissions'  // live mode wins; settings defaultMode only before the first classic input
 on('classic.UserPromptSubmit', ($, e, next) => { permissionMode = e.permission_mode ?? permissionMode; return next(e) })  // same on classic.PostToolUse and classic.SessionStart
 on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
-  if (permissionMode === 'bypassPermissions') return next(e)  // bypass means no prompts, no holds, no denies
+  if (await isBypass($)) return next(e)  // bypass means no prompts, no holds, no denies
   if (!RISKY.test(e.command)) return next(e)
   let answer = 'Refuse'
   try { answer = await $.ui.ask(`Run this? ${e.command}`, ['Refuse', 'Run it']) } catch {}  // dismissed, or -p
@@ -181,7 +182,7 @@ on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
 ```
 
 - `$.ui.ask` is an `AskUserQuestion` tool call underneath: the question should end with `?`, 2–4 labels, the safe one first. In tests, answer it through `tool.call` (see testing.md).
-- Every guard that asks or holds skips itself in `bypassPermissions` mode: bypass means no prompts. No `$` getter exposes the mode; learn it from `permission_mode` on `classic.UserPromptSubmit`, `classic.PostToolUse` and `classic.SessionStart`. Before the first of those the mode is unknown, so the guard acts as in default mode; after a mid-turn switch away from bypass it stays stale until the next input. Keep `permissionMode` inside `register`, not at module level. Where `classic.*` hooks never run (Team/Enterprise sign-in, managed settings) it stays unknown and the guard still asks.
+- Every guard that asks or holds skips itself in `bypassPermissions` mode: bypass means no prompts. No `$` getter exposes the mode; learn it from `permission_mode` on `classic.UserPromptSubmit`, `classic.PostToolUse` and `classic.SessionStart`; that live value wins. Before the first of those the mode is unknown, so `isBypass` falls back to `permissions.defaultMode` read with `$.settings.read({ key: 'permissions' })` (a `--dangerously-skip-permissions` launch flag or a Shift+Tab switch is not seen until the next classic input); if that is not bypass either, the guard acts as in default mode. After a mid-turn switch away from bypass the live value stays stale until the next input. Keep `permissionMode` inside `register`, not at module level. Where `classic.*` hooks never run (Team/Enterprise sign-in, managed settings) only the settings fallback applies.
 - Keep waiting inside a `$` call (`$.ui.ask`, a short `$.process.run(['sleep','0.25'])`): that time is free; your own promise counts against the 10 s budget, and a timed-out hook is skipped so the command would run.
 - Pane version with Proceed/Cancel and a band fallback: `examples/official/blast-radius.mjs` (watches `next.signal.aborted`, caps the wait, one hold at a time).
 
