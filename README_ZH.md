@@ -4,11 +4,6 @@
 
 **输入 /givememod，Claude Code 就为你手头的任务做一个 mod。**
 
-[![License](https://img.shields.io/github/license/timoncool/givememod?style=flat-square)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/timoncool/givememod?style=flat-square)](https://github.com/timoncool/givememod/stargazers)
-[![Last Commit](https://img.shields.io/github/last-commit/timoncool/givememod?style=flat-square)](https://github.com/timoncool/givememod/commits)
-[![Page](https://img.shields.io/badge/page-givememod-4fc1e9?style=flat-square)](https://timoncool.github.io/givememod/zh.html)
-
 **[English](README.md)** · **[Русский](README_RU.md)** · **[中文](README_ZH.md)**
 
 <img src="docs/teaser-zh.gif" alt="Claude Code 桌面版和终端中的七个任务：每次 /givememod 读懂情境并构建合适的 mod：计划进度条、危险命令确认、测试监视、上下文仪表、文件面板、回答按钮、收藏" width="860">
@@ -154,16 +149,6 @@ mod 需要 Claude Code 2.1.287+（桌面版 Code 标签页 2.1.286+）。插件�
 <a href="DONATE.zh.md"><b>全部支持方式及说明</b></a> · <a href="https://timoncool.github.io/YuE2-Studio/donate.html">网站版</a>
 </p>
 <!-- donate:end -->
-
-## Star History
-
-<a href="https://github.com/timoncool/givememod/stargazers">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="docs/stars-dark.svg" />
-   <source media="(prefers-color-scheme: light)" srcset="docs/stars-light.svg" />
-   <img alt="Star History Chart" src="docs/stars-light.svg" />
- </picture>
-</a>
 
 ## 许可证
 
