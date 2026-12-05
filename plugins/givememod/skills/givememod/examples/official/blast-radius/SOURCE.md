@@ -19,5 +19,7 @@ Not vendored: .gitignore, screenshots/.
 
 ## Local modifications (hooks/blast-radius.mjs)
 
-1. bypassPermissions: lines 27-45 learn `permission_mode` from classic.UserPromptSubmit, classic.PostToolUse and classic.SessionStart; lines 47-50 let the call through when the mode is bypassPermissions; lines 147-155 define isBypass (live mode, else settings permissions.defaultMode).
-2. force-push refspec: lines 459-463 refuse a source, branch or remote starting with "-" so it never reaches git as an option.
+1. bypassPermissions: inside `register`, `permissionMode` is learned from `permission_mode` on classic.UserPromptSubmit, classic.PostToolUse and classic.SessionStart. The Bash `tool.call` handler lets a risky call run without holding or measuring it when `isBypass($, permissionMode)` is true. The check runs after `classify`, so the settings fallback in `isBypass` (permissions.defaultMode) is read only for commands classified as risky. `isBypass` is defined after `register`.
+2. force-push refspec: `measurePush` refuses a source, branch or remote starting with "-" so it never reaches git as an option.
+
+Unchanged from upstream, by design: outside bypassPermissions mode, `measure` runs before the hold is answered. It runs `git status`, `git diff`, `git log`, `git clean -n` and the project's own migration listers (`python3 manage.py showmigrations`, `alembic history`, `bin/rails db:migrate:status`, `npx --no-install prisma migrate status`), which execute project code in the command's directory.
