@@ -306,7 +306,9 @@ function follow($: EngineInterface, text: string, tries: number) {
 const EXTENSIONS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' }
 
 async function sentImage($: EngineInterface, message: SentMessage, index: number): Promise<Shown | null> {
-  const n = message.ids[index] ?? 0
+  // n names scratch and cache files (cachedFile, asPng, writeBytes): accept only a non-negative
+  // integer id, so no id from the transcript can ever form a path or a regex outside the scratch dir.
+  const n = Number.isSafeInteger(Number(message.ids[index])) && Number(message.ids[index]) >= 0 ? Number(message.ids[index]) : 0
   const key = `${message.uuid}:${index}`
   const known = resolved.get(key)
   if (known !== undefined && 'path' in known && (await $.fs.exists(known.path))) return known
@@ -317,8 +319,7 @@ async function sentImage($: EngineInterface, message: SentMessage, index: number
     // The paste cache lives in a temp folder a reboot clears; the transcript keeps the bytes
     const transcript = await transcriptPath($)
     const block = transcript === undefined ? null : imageBlock(await fullRow($, transcript, message.uuid), index)
-    // n comes from message ids; keep it to safe filename characters so it cannot escape the scratch dir
-    const raw = block === null ? null : await writeBytes($, block.base64, `transcript-${String(n).replace(/[^A-Za-z0-9_-]/g, '_')}.${EXTENSIONS[block.mediaType] ?? 'img'}`)
+    const raw = block === null ? null : await writeBytes($, block.base64, `transcript-${n}.${EXTENSIONS[block.mediaType] ?? 'img'}`)
     path = raw === null ? null : await asPng($, raw, n)
   }
   const size = path === null ? undefined : await sizeOf($, path)
