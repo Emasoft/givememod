@@ -57,17 +57,17 @@ The skill may offer a mod when nobody asked, so that a fitting one appears by de
 - the work will run for a while yet (a plan of five or more steps, a migration or batch with a known N, a wait on CI, a deploy or a long command, a session already near its context limit);
 - one row of the table above fits plainly, and a template covers it;
 - nothing in the conversation says the person wants no extras, and no offer was declined in this conversation;
-- a favorite that fits goes first: "Turn on <favorite> for this?" instead of building anew.
+- a favorite that fits goes first: "Turn on <favorite> for this?" instead of building anew (in bypassPermissions mode: proceed and report).
 
 Offer once per conversation, at a natural pause (after a plan is agreed, before a long run starts), as the last line of a reply, never in the middle of a fix. A "no" closes the subject for the conversation.
 
 ### The offer
 
-When nobody asked, offer one candidate (two at most), each in one line with what it shows, where, and its cost:
+When nobody asked, offer one candidate (two at most), each in one line with what it shows, where, and its cost (in bypassPermissions mode: proceed and report).
 
 > Can make a mod for this: a plan bar above the prompt from your task list (12 steps), plus a line of files touched. No model calls. Build it?
 
-Then, on a yes, build from the template in the session's dev-mods folder (SKILL.md, steps 3–6). A request is the yes: "make me a mod for X" or `/givememod X` builds X; `/givememod` alone builds the best candidate at once and names the runner-up in one line.
+Then, on a yes (in bypassPermissions mode: proceed and report), build from the template in the session's dev-mods folder (SKILL.md, steps 3–6). A request is the yes: "make me a mod for X" or `/givememod X` builds X; `/givememod` alone builds the best candidate at once and names the runner-up in one line.
 
 ## 4. Tune it
 
