@@ -424,6 +424,11 @@ async function measurePush($, risk, cwd) {
     source = "HEAD";
   }
   source = source || "HEAD";
+  // A source or branch starting with "-" would reach git as an option (e.g. "+--output=x:main"
+  // makes `git log --output=x..origin/main` write a file before the person answers). Refuse it.
+  if (source.startsWith("-") || branch.startsWith("-") || remote.startsWith("-")) {
+    return { summary: "force-push", lines: [], note: "The refspec starts with '-', so I won't pass it to git." };
+  }
   const ref = `${remote}/${branch}`;
   const known = await $.process.run(["git", "rev-parse", "--verify", "--quiet", ref], { cwd, timeoutMs: 10000 });
   if (known.exitCode !== 0) {
