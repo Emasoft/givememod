@@ -44,12 +44,13 @@ export function register(on) {
     return next(e);
   });
   on("tool.call", { tool: "Bash" }, async ($, e, next) => {
-    // Owner rule: in bypassPermissions mode nothing is held or measured; the call proceeds.
-    if (await isBypass($, permissionMode)) {
-      return next(e);
-    }
     const risk = classify(String(e.command ?? ""));
     if (risk === null) {
+      return next(e);
+    }
+    // Owner rule: in bypassPermissions mode nothing is held or measured; the call proceeds.
+    // Checked after classify so the settings fallback in isBypass is read only for risky commands.
+    if (await isBypass($, permissionMode)) {
       return next(e);
     }
     // One hold at a time. If another risky call is already held (a subagent's,
