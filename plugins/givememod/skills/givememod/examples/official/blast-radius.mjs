@@ -25,9 +25,11 @@ let held = null;
 
 export function register(on) {
   // The session's permission mode. No `$` getter exposes it, so it is learned from
-  // `permission_mode` on the classic hook inputs. Before the first one arrives it is
-  // unknown and the hold behaves as in default mode (fail-safe); after a mid-turn switch away
-  // from bypass it stays stale until the next PostToolUse. Closure-scoped: each load starts unknown.
+  // `permission_mode` on the classic hook inputs; that live value wins. Before the first one
+  // arrives (a mod hot-loaded mid-session) isBypass falls back to the settings permissions.defaultMode;
+  // that fallback does not see a --dangerously-skip-permissions launch flag or a Shift+Tab switch
+  // until the next classic input. After a mid-turn switch away from bypass the live value stays
+  // stale until the next PostToolUse. Closure-scoped: each load starts unknown.
   let permissionMode;
   on("classic.UserPromptSubmit", ($, e, next) => {
     permissionMode = e.permission_mode ?? permissionMode;
@@ -43,7 +45,7 @@ export function register(on) {
   });
   on("tool.call", { tool: "Bash" }, async ($, e, next) => {
     // Owner rule: in bypassPermissions mode nothing is held or measured; the call proceeds.
-    if (permissionMode === "bypassPermissions") {
+    if (await isBypass($, permissionMode)) {
       return next(e);
     }
     const risk = classify(String(e.command ?? ""));
@@ -140,6 +142,15 @@ export function register(on) {
     }
     return draw($.ui.resolve(e), held);
   });
+}
+
+/** Bypass mode: the live mode when known, else the configured permissions.defaultMode. */
+async function isBypass($, mode) {
+  if (mode !== undefined) {
+    return mode === "bypassPermissions";
+  }
+  const p = await $.settings.read({ key: "permissions" }).catch(() => undefined);
+  return typeof p === "object" && p !== null && p.defaultMode === "bypassPermissions";
 }
 
 // ---- What counts as risky -------------------------------------------------
