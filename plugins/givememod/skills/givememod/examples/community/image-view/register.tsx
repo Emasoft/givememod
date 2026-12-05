@@ -317,7 +317,8 @@ async function sentImage($: EngineInterface, message: SentMessage, index: number
     // The paste cache lives in a temp folder a reboot clears; the transcript keeps the bytes
     const transcript = await transcriptPath($)
     const block = transcript === undefined ? null : imageBlock(await fullRow($, transcript, message.uuid), index)
-    const raw = block === null ? null : await writeBytes($, block.base64, `transcript-${n}.${EXTENSIONS[block.mediaType] ?? 'img'}`)
+    // n comes from message ids; keep it to safe filename characters so it cannot escape the scratch dir
+    const raw = block === null ? null : await writeBytes($, block.base64, `transcript-${String(n).replace(/[^A-Za-z0-9_-]/g, '_')}.${EXTENSIONS[block.mediaType] ?? 'img'}`)
     path = raw === null ? null : await asPng($, raw, n)
   }
   const size = path === null ? undefined : await sizeOf($, path)
