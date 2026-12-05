@@ -296,7 +296,6 @@ T = {
 
 LINKS = [('GitHub', 'https://github.com/timoncool'), ('Telegram @nerual_dreming', 'https://t.me/nerual_dreming'), ('Telegram @neuroport', 'https://t.me/neuroport'), ('ArtGeneration.me', 'https://artgeneration.me')]
 DONATE = 'https://github.com/timoncool/ACE-Step-Studio/blob/master/DONATE.md'
-STARS = 'https://img.shields.io/github/stars/timoncool/givememod?style=flat&amp;label=%E2%98%85&amp;color=2a2b30&amp;cacheSeconds=3600'
 
 CSS = """
 @font-face { font-family: 'Cascadia Mono'; src: url('site/fonts/cascadia-mono.woff2') format('woff2'); font-weight: 200 700; font-display: swap; }
@@ -517,14 +516,14 @@ def page(lang):
     <a class="brand" href="{FILES[lang]}"><img src="icon-64.png" alt="" width="28" height="28" />givememod</a>
     <nav aria-label="{E(t['nav'][0][1])}">{nav}</nav>
     <div class="langs">{langs}</div>
-    <a class="gh" href="{REPO}"><span>GitHub</span><img src="{STARS}" alt="GitHub stars" height="20" /></a>
+    <a class="gh" href="{REPO}"><span>GitHub</span></a>
   </div>
 </header>
 <main class="wrap">
   <div class="hero">
     <h1>{h1a}<span class="after">{E(t['h1b'])}</span></h1>
     <p class="lead">{E(t['lead'])}</p>
-    <div class="cta"><a class="btn primary" href="#install">{E(t['cta'])}</a><a class="btn" href="{REPO}">{E(t['star'])}<img src="{STARS}" alt="" height="20" /></a></div>
+    <div class="cta"><a class="btn primary" href="#install">{E(t['cta'])}</a><a class="btn" href="{REPO}">{E(t['star'])}</a></div>
     <figure class="reel"><video src="teaser-{lang}.mp4" poster="teaser-{lang}.jpg" muted loop playsinline controls preload="metadata" width="1280" height="720" aria-label="{E(t['video_alt'])}"></video></figure>
   </div>
 
