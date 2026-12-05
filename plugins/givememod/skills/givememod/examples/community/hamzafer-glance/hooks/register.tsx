@@ -1,8 +1,9 @@
 // glance: one line above the prompt with what needs you: next meeting, PRs, Linear, Slack.
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, McpToolResult, Register } from 'claude-code'
+import type { EngineInterface, McpToolResult, Register, Timer } from 'claude-code'
 
 import type { Dm, Issue, Meeting, Pr, Source } from '../types'
+import { bandsFile, orderRows, parseOrder, stackBands } from './bands'
 import type { Part } from './pick'
 import {
   PR_QUERY, SEPARATOR, clock, dmPart, dmsFrom, fit, issuePart, issuesFrom, meetingPart, meetingsFrom, mergeDms, prPart, prsFrom, slackIdFrom, when,
@@ -20,12 +21,17 @@ const dms = atom({ plugin: 'glance', key: 'dms' } as const, { items: [], fetched
 const triedAt = atom({ plugin: 'glance', key: 'triedAt' } as const, 0)
 const minute = atom({ plugin: 'glance', key: 'minute' } as const, 0)
 
+let bandOrder: Promise<string[]> | undefined // read once per session: restart to apply
+
 export const register: Register = on => {
+  let timer: Timer | undefined // one minute timer, even if session.start fires again
+
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     await $.command.register({ name: 'glance', description: 'Refresh glance and list everything that needs you' }).catch(() => {}) // a name Claude Code already has is refused: start anyway
     void refresh($, false).catch(() => {}) // in the background: a slow source never holds up the session
-    $.clock.every(TICK_MS, () => void tick($).catch(() => {}))
+    timer?.cancel()
+    timer = $.clock.every(TICK_MS, () => void tick($).catch(() => {}))
     return result
   })
 
@@ -53,19 +59,35 @@ export const register: Register = on => {
     const texts = fit(parts, e.props.bodyColumns - 2)
     const { Box, Text } = $.ui.resolve(e)
     const shown = parts.map((part, k) => ({ part, text: texts[k] })).filter(x => x.part && x.text)
-    return (
-      <Box flexDirection="column">
-        <Box flexDirection="row" paddingX={1}>
-          {shown.map(({ part, text }, k) => (
-            <Text key={String(k)} wrap="truncate" color={part!.isDim ? undefined : part!.color} dimColor={part!.isDim}>
-              {(k > 0 ? SEPARATOR : '') + text}
-            </Text>
-          ))}
-        </Box>
-        {rest}
+    const mine = (
+      <Box flexDirection="row" paddingX={1}>
+        {shown.map(({ part, text }, k) => (
+          <Text key={String(k)} wrap="truncate" color={part!.isDim ? undefined : part!.color} dimColor={part!.isDim}>
+            {(k > 0 ? SEPARATOR : '') + text}
+          </Text>
+        ))}
       </Box>
     )
+    return stackBands(rest, 'glance', mine, 'above', await (bandOrder ??= readBandOrder($).catch(() => []))) // above what other mods draw, unless the band order says otherwise
   })
+
+  // Claude Code 2.1.323+: the engine stacks each plugin's row; the band order sorts them here.
+  on('ui.render', { component: 'AbovePromptList' }, async ($, e, next) => {
+    bandOrder ??= readBandOrder($).catch(() => [])
+    const rows = orderRows(e.props.rows, await bandOrder)
+    return next(rows ? { ...e, props: { ...e.props, rows } } : e)
+  })
+}
+
+// The band order file, as the claude-code-mods checklist saves it; [] on any error.
+async function readBandOrder($: EngineInterface): Promise<string[]> {
+  const file = bandsFile(await $.env.get('CLAUDE_CONFIG_DIR'), await $.env.get('HOME'))
+  return file && (await $.fs.exists(file)) ? parseOrder(await $.fs.read(file)) : []
+}
+
+// Forgets the cached band order, for tests.
+export function resetBandOrder() {
+  bandOrder = undefined
 }
 
 // A source that failed to refresh still shows its last answer, dimmed.
