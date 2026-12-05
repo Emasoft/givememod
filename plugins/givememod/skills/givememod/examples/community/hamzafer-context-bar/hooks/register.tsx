@@ -2,11 +2,12 @@
 //   Above the prompt, the window as one stacked bar, a color per category as /context
 //   draws them (system prompt, tools, MCP tools, memory files, skills, messages, free),
 //   with a legend of tokens and shares and where auto-compaction runs. It refreshes after
-//   each turn. /context-bar shows or hides it, and the choice is kept across sessions.
+//   each turn and a /clear. /context-bar shows or hides it, and the choice is kept across sessions.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Reading, Slice } from '../types'
+import { bandsFile, orderRows, parseOrder, stackBands } from './bands'
 
 const MIN_WIDTH = 20 // narrower than this, the bar is not drawn
 const SPLIT = '   '
@@ -20,6 +21,8 @@ const GLYPH = { used: '█', free: '─', buffer: '░' } as const
 // Held by the host, so the bar survives a hot reload of this file.
 const reading = atom({ plugin: 'context-bar', key: 'reading' } as const, null as Reading | null)
 const isHidden = atom({ plugin: 'context-bar', key: 'isHidden' } as const, false)
+
+let bandOrder: Promise<string[]> | undefined // read once per session: restart to apply
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -43,6 +46,23 @@ export const register: Register = on => {
     return r
   })
 
+  // A /clear starts a new session with no session.start and no turn yet: read the new window once the
+  // end step's time bound has passed (a read still running at it would be aborted).
+  on('session.end', async ($, e, next) => {
+    const r = await next(e)
+    if (e.reason !== 'clear') return r
+    await update($, reading, () => null) // the old window is gone
+    const hidden = (await $.store.get('isHidden').catch(() => undefined)) === true
+    await update($, isHidden, () => hidden) // a hidden bar stays hidden in the new session
+    const left = next.budget.remainingMs
+    try {
+      $.clock.after(Number.isFinite(left) ? left : 0, () => void refresh($).catch(() => {}))
+    } catch {
+      // no clock: the next turn refreshes
+    }
+    return r
+  })
+
   on('command.run', { command: 'context-bar' }, async $ => {
     const hidden = await update($, isHidden, h => !h)
     await $.store.set('isHidden', hidden).catch(() => {})
@@ -51,7 +71,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const rest = await next(e) // what other mods and Claude Code draw here stays
+    const rest = await next(e) // what other mods and Claude Code draw here stays, drawn above the box so one-row mods stay visible
     const r = await read($, reading)
     if (e.props.hasSurvey || (await read($, isHidden)) || !r) return rest
     const { Box, Text } = $.ui.resolve(e)
@@ -61,42 +81,58 @@ export const register: Register = on => {
     const head = `${tokens(r.total)} of ${tokens(r.window)}${r.compactsAt ? ` · compacts at ${tokens(r.compactsAt)}` : ''}`
     const pct = ` ${r.percent}% `
     const level = r.compactsAt ? r.total / r.compactsAt : r.total / r.window
-    return (
-      <Box flexDirection="column">
-        <Box flexDirection="column" borderStyle="round" borderColor="inactive" paddingX={1}>
-          <Box flexDirection="row" justifyContent="space-between">
-            <Text wrap="truncate-end">
-              <Text color="#d97757">{'◆ '}</Text>
-              <Text bold>context</Text>
-            </Text>
-            <Text wrap="truncate-start">
-              <Text dimColor>{`${head} `}</Text>
-              <Text bold color="black" backgroundColor={level >= 0.9 ? 'red' : level >= 0.7 ? 'yellow' : 'green'}>{pct}</Text>
-            </Text>
-          </Box>
-          <Text>
-            {cells(r, inner).map(c => (
-              <Text color={c.color}>{c.text}</Text>
+    const mine = (
+      <Box flexDirection="column" borderStyle="round" borderColor="inactive" paddingX={1}>
+        <Box flexDirection="row" justifyContent="space-between">
+          <Text wrap="truncate-end">
+            <Text color="#d97757">{'◆ '}</Text>
+            <Text bold>context</Text>
+          </Text>
+          <Text wrap="truncate-start">
+            <Text dimColor>{`${head} `}</Text>
+            <Text bold color="black" backgroundColor={level >= 0.9 ? 'red' : level >= 0.7 ? 'yellow' : 'green'}>{pct}</Text>
+          </Text>
+        </Box>
+        <Text>
+          {cells(r, inner).map(c => (
+            <Text color={c.color}>{c.text}</Text>
+          ))}
+        </Text>
+        {legend(r, inner).map(line => (
+          <Text wrap="truncate-end">
+            {line.map((s, i) => (
+              <Text>
+                {i > 0 && <Text>{SPLIT}</Text>}
+                <Text color={s.color}>{s.kind === 'used' ? '■ ' : `${GLYPH[s.kind]} `}</Text>
+                <Text dimColor={s.kind !== 'used'}>{`${s.name} `}</Text>
+                <Text bold={s.kind === 'used'}>{tokens(s.tokens)}</Text>
+                {s.kind === 'used' && <Text dimColor>{` ${share(s.tokens, r.window)}`}</Text>}
+              </Text>
             ))}
           </Text>
-          {legend(r, inner).map(line => (
-            <Text wrap="truncate-end">
-              {line.map((s, i) => (
-                <Text>
-                  {i > 0 && <Text>{SPLIT}</Text>}
-                  <Text color={s.color}>{s.kind === 'used' ? '■ ' : `${GLYPH[s.kind]} `}</Text>
-                  <Text dimColor={s.kind !== 'used'}>{`${s.name} `}</Text>
-                  <Text bold={s.kind === 'used'}>{tokens(s.tokens)}</Text>
-                  {s.kind === 'used' && <Text dimColor>{` ${share(s.tokens, r.window)}`}</Text>}
-                </Text>
-              ))}
-            </Text>
-          ))}
-        </Box>
-        {rest}
+        ))}
       </Box>
     )
+    return stackBands(rest, 'context-bar', mine, 'below', await (bandOrder ??= readBandOrder($).catch(() => []))) // below what other mods draw, unless the band order says otherwise
   })
+
+  // Claude Code 2.1.323+: the engine stacks each plugin's row; the band order sorts them here.
+  on('ui.render', { component: 'AbovePromptList' }, async ($, e, next) => {
+    bandOrder ??= readBandOrder($).catch(() => [])
+    const rows = orderRows(e.props.rows, await bandOrder)
+    return next(rows ? { ...e, props: { ...e.props, rows } } : e)
+  })
+}
+
+// The band order file, as the claude-code-mods checklist saves it; [] on any error.
+async function readBandOrder($: EngineInterface): Promise<string[]> {
+  const file = bandsFile(await $.env.get('CLAUDE_CONFIG_DIR'), await $.env.get('HOME'))
+  return file && (await $.fs.exists(file)) ? parseOrder(await $.fs.read(file)) : []
+}
+
+// Forgets the cached band order, for tests.
+export function resetBandOrder() {
+  bandOrder = undefined
 }
 
 // Asks the engine for /context's breakdown, estimated locally (no token-count calls).
@@ -105,7 +141,18 @@ async function refresh($: EngineInterface) {
   const usage = await $.session.usage({ breakdown: 'summary' })
   const b = usage.context.breakdown
   if (!b || !(b.rawMaxTokens > 0)) return // no window to measure against
-  await update($, reading, () => toReading(b))
+  const pct = await $.env.get('CLAUDE_AUTOCOMPACT_PCT_OVERRIDE').catch(() => undefined)
+  const pctOverride = pct ? parseFloat(pct) : undefined // parsed as auto-compaction parses it
+  await update($, reading, () => toReading(b, pctOverride))
+}
+
+// The breakdown's threshold leaves out CLAUDE_AUTOCOMPACT_PCT_OVERRIDE; auto-compaction applies it
+// as min(threshold, effective window * pct / 100) when 0 < pct <= 100. The effective window (the
+// window less room for output) is what the threshold sits a fixed 13k buffer below.
+const AUTOCOMPACT_BUFFER = 13_000
+export function compactPoint(threshold: number, pctOverride?: number) {
+  if (!(pctOverride !== undefined && pctOverride > 0 && pctOverride <= 100)) return threshold
+  return Math.min(threshold, Math.floor((threshold + AUTOCOMPACT_BUFFER) * (pctOverride / 100)))
 }
 
 export function toReading(b: {
@@ -115,7 +162,7 @@ export function toReading(b: {
   percentage: number
   autoCompactThreshold?: number
   isAutoCompactEnabled: boolean
-}): Reading {
+}, pctOverride?: number): Reading {
   const slices: Slice[] = b.categories
     .filter(c => c.kind !== 'deferred' && c.tokens > 0)
     .map(c => ({ name: c.name.toLowerCase(), tokens: c.tokens, color: c.color, kind: c.kind as Slice['kind'] }))
@@ -130,7 +177,9 @@ export function toReading(b: {
     total: b.totalTokens,
     window: b.rawMaxTokens,
     percent: b.percentage,
-    compactsAt: b.isAutoCompactEnabled ? b.autoCompactThreshold : undefined,
+    compactsAt: b.isAutoCompactEnabled && b.autoCompactThreshold !== undefined
+      ? compactPoint(b.autoCompactThreshold, pctOverride)
+      : undefined,
   }
 }
 
