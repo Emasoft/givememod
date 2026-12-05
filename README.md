@@ -4,11 +4,6 @@
 
 **Say /givememod and Claude Code builds a mod for the task in front of you.**
 
-[![License](https://img.shields.io/github/license/timoncool/givememod?style=flat-square)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/timoncool/givememod?style=flat-square)](https://github.com/timoncool/givememod/stargazers)
-[![Last Commit](https://img.shields.io/github/last-commit/timoncool/givememod?style=flat-square)](https://github.com/timoncool/givememod/commits)
-[![Page](https://img.shields.io/badge/page-givememod-4fc1e9?style=flat-square)](https://timoncool.github.io/givememod/)
-
 **[English](README.md)** · **[Русский](README_RU.md)** · **[中文](README_ZH.md)**
 
 <img src="docs/teaser-en.gif" alt="Seven tasks in the Claude Code desktop app and terminal: each time /givememod reads the situation and builds the mod that fits it: a plan bar, a hold on risky commands, a test watcher, a context gauge, a files pane, answer buttons, a kept favorite" width="860">
@@ -154,16 +149,6 @@ I build open-source software and do AI research. Most of what I create is free a
 <a href="DONATE.md"><b>All the ways to support, with instructions</b></a> · <a href="https://timoncool.github.io/YuE2-Studio/donate.html">on the site</a>
 </p>
 <!-- donate:end -->
-
-## Star History
-
-<a href="https://github.com/timoncool/givememod/stargazers">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="docs/stars-dark.svg" />
-   <source media="(prefers-color-scheme: light)" srcset="docs/stars-light.svg" />
-   <img alt="Star History Chart" src="docs/stars-light.svg" />
- </picture>
-</a>
 
 ## License
 
