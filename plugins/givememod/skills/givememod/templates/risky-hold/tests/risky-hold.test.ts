@@ -3,7 +3,9 @@ import type { TestBody } from 'claude-code/testing'
 
 const OK = { result: { stdout: '', stderr: '', interrupted: false } }
 
-function answering(on: Parameters<TestBody>[1], pick: () => string | null) {
+// `permissions` is what the settings answer for the key `permissions` (the guard reads it until a classic event tells it the mode); {} keeps the tests off the real settings.
+function answering(on: Parameters<TestBody>[1], pick: () => string | null, permissions: Record<string, unknown> = {}) {
+  on('settings.read', () => ({ permissions }) as never)
   on('tool.call', ($, e) => {
     if (e.tool !== 'AskUserQuestion') return OK
     const answer = pick()
@@ -39,6 +41,21 @@ test('a risky command passes without asking once the session is in bypassPermiss
   })
   on('classic.UserPromptSubmit', () => ({})) // the bottom of the chain: no settings hook runs beneath the mod
   await $.classic.UserPromptSubmit({ prompt: 'go', permission_mode: 'bypassPermissions' })
+  const r = await $.tool.call({ tool: 'Bash', command: 'rm -rf build' })
+  expect(r.deny).toBeUndefined()
+  expect(asked).toBe(false)
+})
+
+test('a risky command passes without asking when no classic event arrived and settings default to bypassPermissions', async ($, on) => {
+  let asked = false
+  answering(
+    on,
+    () => {
+      asked = true
+      return 'Refuse'
+    },
+    { defaultMode: 'bypassPermissions' },
+  )
   const r = await $.tool.call({ tool: 'Bash', command: 'rm -rf build' })
   expect(r.deny).toBeUndefined()
   expect(asked).toBe(false)
