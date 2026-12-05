@@ -4,7 +4,9 @@
 
 **输入 /givememod，Claude Code 就为你手头的任务做一个 mod。**
 
-**[English](README.md)** · **[Русский](README_RU.md)** · **[中文](README_ZH.md)**
+> 本项目是 [timoncool/givememod](https://github.com/timoncool/givememod) 的分叉。
+
+**[English](README.md)** · **[中文](README_ZH.md)**
 
 <img src="docs/teaser-zh.gif" alt="Claude Code 桌面版和终端中的七个任务：每次 /givememod 读懂情境并构建合适的 mod：计划进度条、危险命令确认、测试监视、上下文仪表、文件面板、回答按钮、收藏" width="860">
 
@@ -33,13 +35,13 @@ givememod 是一个 Claude Code skill，按需制作 Claude Code mod。它读取
 把这段话粘贴到 Claude Code（终端或桌面版 Code 标签页）：
 
 ```text
-Install the Claude Code plugin givememod from https://github.com/timoncool/givememod. In the shell run `claude plugin marketplace add timoncool/givememod`, then `claude plugin install givememod@givememod`, and check that `claude plugin list` shows givememod enabled. Then tell me to run /reload-plugins (or restart Claude Code) so that /givememod appears, and after that to type /givememod in any conversation.
+Install the Claude Code plugin givememod from https://github.com/Emasoft/givememod. In the shell run `claude plugin marketplace add Emasoft/givememod`, then `claude plugin install givememod@givememod`, and check that `claude plugin list` shows givememod enabled. Then tell me to run /reload-plugins (or restart Claude Code) so that /givememod appears, and after that to type /givememod in any conversation.
 ```
 
 或在任意终端中手动执行：
 
 ```bash
-claude plugin marketplace add timoncool/givememod
+claude plugin marketplace add Emasoft/givememod
 claude plugin install givememod@givememod
 ```
 
@@ -85,10 +87,6 @@ mod 需要 Claude Code 2.1.287+（桌面版 Code 标签页 2.1.286+）。插件�
 <img src="docs/made-with/pipeline-done.png" alt="步骤完成：100%" width="760">
 <img src="docs/made-with/pipeline-next.png" alt="GTA V 配音流水线：第 6/12 阶段" width="760">
 
-**[slapbox](https://github.com/timoncool/slapbox)。** 起初是在 givememod 会话里提的"Claude 搞砸时打它屁股的 mod"，后来长成了独立的 mod：八种打屁股工具、九种屁股，Claude 会在你的下一条消息里看到计数。
-
-<img src="https://raw.githubusercontent.com/timoncool/slapbox/main/docs/teaser.gif" alt="slapbox：输入框上方的卡通屁股被手、拖鞋、鞭子、尺子和平底锅拍打" width="760">
-
 ## 里面有什么
 
 | 部分 | 内容 |
@@ -117,38 +115,9 @@ mod 需要 Claude Code 2.1.287+（桌面版 Code 标签页 2.1.286+）。插件�
 5. **调整**：更短、放到输入框下方、放进侧边栏、只在 Claude 工作时显示、换颜色、执行 X 前先问。
 6. **收藏**：保留的 mod 进入你的 skills 文件夹，每个会话都会加载，下次优先推荐。
 
-## [@timoncool](https://github.com/timoncool) 的其他项目
-
-| 项目 | 说明 |
-|---------|-------------|
-| [Angry Switcher](https://github.com/timoncool/angry-switcher) | 随便骂 Claude Code，它只读干净版本 |
-| [satori](https://github.com/timoncool/satori) | Claude Code 的自学习循环：纠正变成 skill |
-| [telegram-api-mcp](https://github.com/timoncool/telegram-api-mcp) | 完整的 Telegram Bot API MCP 服务器 |
-| [civitai-mcp-ultimate](https://github.com/timoncool/civitai-mcp-ultimate) | Civitai API MCP 服务器 |
-| [trail-spec](https://github.com/timoncool/trail-spec) | TRAIL — 跨 MCP 的内容追踪协议 |
-| [ACE-Step Studio](https://github.com/timoncool/ACE-Step-Studio) | AI 音乐工作室 — 歌曲、人声、翻唱、MV |
-| [VideoSOS](https://github.com/timoncool/videosos) | 浏览器中的 AI 视频制作 |
-
-## 作者
-
-- **Nerual Dreming** — [Telegram](https://t.me/nerual_dreming) | [neuro-cartel.com](https://neuro-cartel.com) | [ArtGeneration.me](https://artgeneration.me)
-
 ## 致谢
 
 基于 Anthropic 的 [mods 文档](https://code.claude.com/docs/en/plugins/mods/overview)、[内置 mods](https://github.com/anthropics/claude-code/tree/main/mods) 和 [示例 mods](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods)。公开 mod 地图来自 [karanb192/awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods)。坑与模式整合自 [`references/sources.md`](plugins/givememod/skills/givememod/references/sources.md) 中列出的社区 skill。示例 mod 作者：[hamzafer](https://github.com/hamzafer/claude-code-mods)、[sezaakgun](https://github.com/sezaakgun/cc-arcade)、[jarrodwatts](https://github.com/jarrodwatts/claude-image-view)（MIT）。
-
-## 支持作者
-
-我开发开源软件并从事 AI 研究。我做的大部分东西都免费向所有人开放。你的捐助让我可以继续创作，而不必为下一顿饭发愁 =)
-
-<!-- donate:start -->
-<p>
-<a href="https://app.lava.top/timoncool"><img src=".github/donate/zh-lava-button-2f0873f1.svg" alt="任何国家，包括中国. 一次性捐助 · 每月支持. Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP" width="450"></a>&nbsp;&nbsp;<a href="https://boosty.to/neuro_art"><img src=".github/donate/zh-boosty-button-66348464.svg" alt="来自俄罗斯、白俄罗斯和独联体. 每月订阅. Visa / Mastercard，任何国家（美元、欧元）· 俄罗斯银行卡（Mir）· SBP · SberPay" width="370"></a>
-</p>
-<p>
-<a href="DONATE.zh.md"><b>全部支持方式及说明</b></a> · <a href="https://timoncool.github.io/YuE2-Studio/donate.html">网站版</a>
-</p>
-<!-- donate:end -->
 
 ## 许可证
 
