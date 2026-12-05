@@ -71,6 +71,7 @@ Unasked, offer once per conversation when the work plainly fits a candidate and 
 - `$.command.register` throws on a taken name and skips the rest of the hook: register last or catch.
 - Text in `{ deny }`, `{ result }` and a command's `{ text }` is read by the model: write it as an instruction.
 - `$.ui.ask` is an `AskUserQuestion` call underneath: the question ends with `?`, 2–4 labels, the safe one first.
+- Every guard that asks or holds skips itself when the session is in bypassPermissions mode (learn the mode from `permission_mode` on `classic.UserPromptSubmit`/`classic.PostToolUse`; no `$` getter exists): bypass means no prompts. The mode is unknown before the first such input and stale after a mid-turn switch; where `classic.*` hooks never run (the Team/Enterprise note below) it stays unknown, so the guard still asks.
 - Where the built-in guard loads (Team or Enterprise sign-in, managed settings), an installed mod's `classic.*`, `prompt.compose`, `prompt.section` and `prompt.context` hooks never run: restore after `/clear` on `turn.start` too, and reach the model through `prompt.submit` or tool-result `context`.
 - Any `tool.call` hook on Bash breaks Bash inside `Agent(isolation: "worktree")` subagents ([#92533](https://github.com/anthropics/claude-code/issues/92533)): say so before building a Bash guard for someone who uses them.
 - `$.command.run` rejects, and an awaited `$.prompt.submit` deadlocks, inside a hook the turn waits on: return, then act from `$.clock.after(0, …)`.
