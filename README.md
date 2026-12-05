@@ -4,7 +4,9 @@
 
 **Say /givememod and Claude Code builds a mod for the task in front of you.**
 
-**[English](README.md)** · **[Русский](README_RU.md)** · **[中文](README_ZH.md)**
+> This is a fork of [timoncool/givememod](https://github.com/timoncool/givememod).
+
+**[English](README.md)** · **[中文](README_ZH.md)**
 
 <img src="docs/teaser-en.gif" alt="Seven tasks in the Claude Code desktop app and terminal: each time /givememod reads the situation and builds the mod that fits it: a plan bar, a hold on risky commands, a test watcher, a context gauge, a files pane, answer buttons, a kept favorite" width="860">
 
@@ -33,13 +35,13 @@ Since October 2026 Claude Code has [mods](https://code.claude.com/docs/en/plugin
 Paste this into Claude Code (terminal or the desktop Code tab):
 
 ```text
-Install the Claude Code plugin givememod from https://github.com/timoncool/givememod. In the shell run `claude plugin marketplace add timoncool/givememod`, then `claude plugin install givememod@givememod`, and check that `claude plugin list` shows givememod enabled. Then tell me to run /reload-plugins (or restart Claude Code) so that /givememod appears, and after that to type /givememod in any conversation.
+Install the Claude Code plugin givememod from https://github.com/Emasoft/givememod. In the shell run `claude plugin marketplace add Emasoft/givememod`, then `claude plugin install givememod@givememod`, and check that `claude plugin list` shows givememod enabled. Then tell me to run /reload-plugins (or restart Claude Code) so that /givememod appears, and after that to type /givememod in any conversation.
 ```
 
 Or by hand, in any terminal:
 
 ```bash
-claude plugin marketplace add timoncool/givememod
+claude plugin marketplace add Emasoft/givememod
 claude plugin install givememod@givememod
 ```
 
@@ -85,10 +87,6 @@ Mods it built in real sessions (the sessions were in Russian): a spec check that
 <img src="docs/made-with/pipeline-done.png" alt="The step finished: 100%, done" width="760">
 <img src="docs/made-with/pipeline-next.png" alt="GTA V dubbing pipeline: stage 6 of 12" width="760">
 
-**[slapbox](https://github.com/timoncool/slapbox).** Began as "a mod to spank Claude when it messes up" in a givememod session and grew into a mod of its own: eight slappers, nine butts, and Claude hears the tally with your next message.
-
-<img src="https://raw.githubusercontent.com/timoncool/slapbox/main/docs/teaser.gif" alt="slapbox: a cartoon butt above the prompt slapped by hand, slipper, whip, ruler and frying pan" width="760">
-
 ## What is inside
 
 | Part | Contents |
@@ -117,38 +115,9 @@ Mods it built in real sessions (the sessions were in Russian): a spec check that
 5. **Tune**: shorter, under the prompt, in a sidebar, only while Claude works, another colour, ask before X.
 6. **Favorite**: kept mods go to your skills folder, load in every session and are proposed first next time.
 
-## Other Projects by [@timoncool](https://github.com/timoncool)
-
-| Project | Description |
-|---------|-------------|
-| [Angry Switcher](https://github.com/timoncool/angry-switcher) | Swear at Claude Code all you like, it reads the clean version |
-| [satori](https://github.com/timoncool/satori) | Self-learning loop for Claude Code: corrections become skills |
-| [telegram-api-mcp](https://github.com/timoncool/telegram-api-mcp) | Full Telegram Bot API as MCP server |
-| [civitai-mcp-ultimate](https://github.com/timoncool/civitai-mcp-ultimate) | Civitai API as MCP server |
-| [trail-spec](https://github.com/timoncool/trail-spec) | TRAIL — cross-MCP content tracking protocol |
-| [ACE-Step Studio](https://github.com/timoncool/ACE-Step-Studio) | AI music studio — songs, vocals, covers, videos |
-| [VideoSOS](https://github.com/timoncool/videosos) | AI video production in the browser |
-
-## Authors
-
-- **Nerual Dreming** — [Telegram](https://t.me/nerual_dreming) | [neuro-cartel.com](https://neuro-cartel.com) | [ArtGeneration.me](https://artgeneration.me)
-
 ## Acknowledgements
 
 Built on Anthropic's [mods documentation](https://code.claude.com/docs/en/plugins/mods/overview), the [built-in mods](https://github.com/anthropics/claude-code/tree/main/mods) and [sample mods](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods). The map of public mods comes from [karanb192/awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods). Traps and patterns were merged from the community mod skills listed in [`references/sources.md`](plugins/givememod/skills/givememod/references/sources.md) — BeLazy167, Sstobo, DannyMac180, jclfocused, ysoftman, BorjaGM1, emanueledenaro, jamubc, tomada1114, nogu66, karanb192 and others. Example mods by [hamzafer](https://github.com/hamzafer/claude-code-mods), [sezaakgun](https://github.com/sezaakgun/cc-arcade) and [jarrodwatts](https://github.com/jarrodwatts/claude-image-view) (MIT).
-
-## Support the Author
-
-I build open-source software and do AI research. Most of what I create is free and available to everyone. Your donations help me keep creating without worrying about where the next meal comes from =)
-
-<!-- donate:start -->
-<p>
-<a href="https://app.lava.top/timoncool"><img src=".github/donate/en-lava-button-7bb523e7.svg" alt="From any country, including China. One-time donation · Monthly support. Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP" width="450"></a>&nbsp;&nbsp;<a href="https://boosty.to/neuro_art"><img src=".github/donate/en-boosty-button-024a53dd.svg" alt="From Russia, Belarus or CIS. Monthly subscription. Visa / Mastercard from any country (USD, EUR) · Russian cards (Mir) · SBP · SberPay" width="370"></a>
-</p>
-<p>
-<a href="DONATE.md"><b>All the ways to support, with instructions</b></a> · <a href="https://timoncool.github.io/YuE2-Studio/donate.html">on the site</a>
-</p>
-<!-- donate:end -->
 
 ## License
 
