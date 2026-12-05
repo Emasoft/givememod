@@ -4,3 +4,10 @@ node_modules/
 __pycache__/
 plugins/givememod/skills/givememod/references/official/*.md
 !plugins/givememod/skills/givememod/references/official/README.md
+# >>> ai-maestro-janitor: credential ignore rules (TRDD-V4DQJ1NV) >>>
+.env
+.env.*
+id_rsa*
+*.pem
+*.key
+# <<< ai-maestro-janitor: credential ignore rules (TRDD-V4DQJ1NV) <<<
