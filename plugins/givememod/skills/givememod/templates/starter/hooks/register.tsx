@@ -16,6 +16,13 @@ async function loadHidden($: EngineInterface) {
   await update($, loaded, () => true)
 }
 
+// `mode` is the live permission_mode from classic inputs, undefined until the first one.
+async function isBypass($: EngineInterface, mode: string | undefined): Promise<boolean> {
+  if (mode !== undefined) return mode === 'bypassPermissions'
+  const p = await $.settings.read({ key: 'permissions' }).catch(() => undefined)
+  return typeof p === 'object' && p !== null && (p as { defaultMode?: unknown }).defaultMode === 'bypassPermissions'
+}
+
 export const register: Register = on => {
   // Session permission mode, learned from `permission_mode` on classic hook inputs (no $ getter
   // exists); unknown until the first input, and stale until the next PostToolUse after a
@@ -64,9 +71,11 @@ export const register: Register = on => {
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     tools += 1
     // Owner rule: bypassPermissions mode never blocks, so the force-push deny is skipped there.
-    // The mode is learned from `permission_mode` on classic hook inputs (no $ getter exists);
-    // before the first one arrives it is unknown and the deny applies as in default mode (fail-safe).
-    if (permissionMode !== 'bypassPermissions' && BLOCKED.test(String(e.command))) {
+    // The mode is learned from `permission_mode` on classic hook inputs (no $ getter exists) and
+    // that live value wins; before the first one arrives isBypass falls back to the settings
+    // permissions.defaultMode (it does not see a --dangerously-skip-permissions launch flag or a
+    // Shift+Tab switch until the next classic input).
+    if (BLOCKED.test(String(e.command)) && !(await isBypass($, permissionMode))) {
       return { deny: 'Force pushes are blocked by starter-mod. Push a new branch instead.' }
     }
     return next(e)
