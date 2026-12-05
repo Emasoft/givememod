@@ -8,17 +8,20 @@
 
 Loadable on its own: `claude --plugin-dir <this folder>`.
 
-## Files vendored (byte-identical to upstream at the SHA)
+## Files vendored (byte-identical to upstream at the SHA, except hooks/watch.ts)
 
 - .claude-plugin/plugin.json
 - hooks/hooks.json
 - hooks/register.tsx
 - hooks/bands.ts
-- hooks/watch.ts
+- hooks/watch.ts (one local change, below)
 - types/index.d.ts
+- LICENSE
 
 Not vendored (not needed at run time): tests/, tsconfig.json.
 
 ## Local modifications
 
-None. The flat copy kept here before 2026-12-05 was an older snapshot of upstream; it is replaced by the upstream file at the pinned SHA.
+1. hooks/watch.ts, the `ESCAPES` regex: the raw bidi control characters U+202A-U+202E and U+2066-U+2069 at the end of its last character class are written as JavaScript backslash-u escape sequences for the same code points. The regex matches the same characters; the source no longer carries raw bidi characters, which Trojan Source scanners flag.
+
+The flat copy kept here before 2026-12-05 was an older snapshot of upstream with no local commits; it is replaced by the upstream file at the pinned SHA.
