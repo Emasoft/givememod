@@ -31,6 +31,19 @@ test('a dismissed question refuses', async ($, on) => {
   expect(r.deny).toBeDefined()
 })
 
+test('a risky command passes without asking once the session is in bypassPermissions mode', async ($, on) => {
+  let asked = false
+  answering(on, () => {
+    asked = true
+    return 'Refuse'
+  })
+  on('classic.UserPromptSubmit', () => ({})) // the bottom of the chain: no settings hook runs beneath the mod
+  await $.classic.UserPromptSubmit({ prompt: 'go', permission_mode: 'bypassPermissions' })
+  const r = await $.tool.call({ tool: 'Bash', command: 'rm -rf build' })
+  expect(r.deny).toBeUndefined()
+  expect(asked).toBe(false)
+})
+
 test('split and long rm flags and TRUNCATE without TABLE are held; rm without -r is not', async ($, on) => {
   answering(on, () => 'Refuse')
   for (const command of ['rm -r -f build', 'rm --recursive --force dist', 'psql -c "TRUNCATE users;"']) {
