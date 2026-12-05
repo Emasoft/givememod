@@ -17,6 +17,22 @@ async function loadHidden($: EngineInterface) {
 }
 
 export const register: Register = on => {
+  // Session permission mode, learned from `permission_mode` on classic hook inputs (no $ getter
+  // exists); unknown until the first input, and stale until the next PostToolUse after a
+  // mid-turn mode switch. Closure-scoped so each load starts unknown. Used by the Bash guard below.
+  let permissionMode: string | undefined
+  on('classic.UserPromptSubmit', ($, e, next) => {
+    permissionMode = (e as { permission_mode?: string }).permission_mode ?? permissionMode
+    return next(e)
+  })
+  on('classic.PostToolUse', ($, e, next) => {
+    permissionMode = (e as { permission_mode?: string }).permission_mode ?? permissionMode
+    return next(e)
+  })
+  on('classic.SessionStart', ($, e, next) => {
+    permissionMode = (e as { permission_mode?: string }).permission_mode ?? permissionMode
+    return next(e)
+  })
   let startedAt = 0
   let tools = 0
 
@@ -47,7 +63,10 @@ export const register: Register = on => {
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     tools += 1
-    if (BLOCKED.test(String(e.command))) {
+    // Owner rule: bypassPermissions mode never blocks, so the force-push deny is skipped there.
+    // The mode is learned from `permission_mode` on classic hook inputs (no $ getter exists);
+    // before the first one arrives it is unknown and the deny applies as in default mode (fail-safe).
+    if (permissionMode !== 'bypassPermissions' && BLOCKED.test(String(e.command))) {
       return { deny: 'Force pushes are blocked by starter-mod. Push a new branch instead.' }
     }
     return next(e)
