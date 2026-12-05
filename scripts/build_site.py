@@ -8,8 +8,8 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, 'docs')
-SITE = 'https://timoncool.github.io/givememod/'
-REPO = 'https://github.com/timoncool/givememod'
+SITE = 'https://emasoft.github.io/givememod/'
+REPO = 'https://github.com/Emasoft/givememod'
 VERSION = '1.0.1'
 UPDATED = '2026-10-11'
 LANGS = ['en', 'ru', 'zh']
@@ -20,7 +20,7 @@ LOCALES = {'en': 'en_US', 'ru': 'ru_RU', 'zh': 'zh_CN'}
 E = html.escape
 
 INSTALL = [
-    'claude plugin marketplace add timoncool/givememod',
+    'claude plugin marketplace add Emasoft/givememod',
     'claude plugin install givememod@givememod',
 ]
 
@@ -109,8 +109,7 @@ T = {
             ('Can I share a mod I like?', 'Yes. A folder with a marketplace file beside plugin.json is installable with /plugin install <mod> --marketplace <owner>/<repo>.'),
         ],
         'author_h': 'Who made this',
-        'author': 'Nerual Dreming. Artist, founder of ArtGeneration.me and the Neuro-Cartel community, author of Angry Switcher, ACE-Step Studio, YuE2 Studio and MiniMax Music3 Studio.',
-        'support': 'Support the project',
+        'author': 'Maintained by Emasoft.',
         'foot': [('MIT license', REPO + '/blob/main/LICENSE'), ('What changed', REPO + '/blob/main/CHANGELOG.md'), ('Report an issue', REPO + '/issues')],
         'updated': 'Updated',
     },
@@ -198,8 +197,7 @@ T = {
             ('Можно поделиться модом?', 'Да. Папка с файлом маркетплейса рядом с plugin.json ставится командой /plugin install <мод> --marketplace <владелец>/<репо>.'),
         ],
         'author_h': 'Кто сделал',
-        'author': 'Nerual Dreming. Художник, основатель ArtGeneration.me и сообщества Нейро-Картель, автор Angry Switcher, ACE-Step Studio, YuE2 Studio и MiniMax Music3 Studio.',
-        'support': 'Поддержать проект',
+        'author': 'Поддерживает Emasoft.',
         'foot': [('Лицензия MIT', REPO + '/blob/main/LICENSE'), ('Что изменилось', REPO + '/blob/main/CHANGELOG.md'), ('Сообщить о проблеме', REPO + '/issues')],
         'updated': 'Обновлено',
     },
@@ -287,15 +285,13 @@ T = {
             ('能分享我做的 mod 吗？', '能。在 plugin.json 旁放一个 marketplace 文件，就可以用 /plugin install <mod> --marketplace <owner>/<repo> 安装。'),
         ],
         'author_h': '作者',
-        'author': 'Nerual Dreming。艺术家，ArtGeneration.me 和 Neuro-Cartel 社区的创始人，Angry Switcher、ACE-Step Studio、YuE2 Studio 和 MiniMax Music3 Studio 的作者。',
-        'support': '支持项目',
+        'author': '由 Emasoft 维护。',
         'foot': [('MIT 许可证', REPO + '/blob/main/LICENSE'), ('更新日志', REPO + '/blob/main/CHANGELOG.md'), ('报告问题', REPO + '/issues')],
         'updated': '更新于',
     },
 }
 
-LINKS = [('GitHub', 'https://github.com/timoncool'), ('Telegram @nerual_dreming', 'https://t.me/nerual_dreming'), ('Telegram @neuroport', 'https://t.me/neuroport'), ('ArtGeneration.me', 'https://artgeneration.me')]
-DONATE = 'https://github.com/timoncool/ACE-Step-Studio/blob/master/DONATE.md'
+LINKS = [('GitHub', 'https://github.com/Emasoft')]
 
 CSS = """
 @font-face { font-family: 'Cascadia Mono'; src: url('site/fonts/cascadia-mono.woff2') format('woff2'); font-weight: 200 700; font-display: swap; }
@@ -437,9 +433,9 @@ def json_ld(lang, t):
          'operatingSystem': 'Windows, macOS, Linux', 'softwareVersion': VERSION, 'isAccessibleForFree': True,
          'license': 'https://opensource.org/licenses/MIT', 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
          'image': SITE + f'og-{lang}.jpg', 'codeRepository': REPO, 'sameAs': [REPO], 'downloadUrl': REPO,
-         'author': {'@id': 'https://github.com/timoncool#person'}, 'dateModified': UPDATED},
-        {'@type': 'Person', '@id': 'https://github.com/timoncool#person', 'name': 'Nerual Dreming', 'url': 'https://github.com/timoncool',
-         'sameAs': ['https://github.com/timoncool', 'https://t.me/nerual_dreming', 'https://artgeneration.me']},
+         'author': {'@id': 'https://github.com/Emasoft#person'}, 'dateModified': UPDATED},
+        {'@type': 'Person', '@id': 'https://github.com/Emasoft#person', 'name': 'Emasoft', 'url': 'https://github.com/Emasoft',
+         'sameAs': ['https://github.com/Emasoft']},
         {'@type': 'FAQPage', 'inLanguage': lang, 'mainEntity': [
             {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in t['faq']]},
     ]
@@ -468,7 +464,7 @@ def page(lang):
     steps = ''.join(f'<li><p>{E(h)}</p>{cmd(c, t)}</li>' for h, c in zip(t['inst'], INSTALL + [t['try']]))
     use = ''.join(f'<li>{E(x)}</li>' for x in t['use'])
     faq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in t['faq'])
-    links = ''.join(f'<li><a href="{u}" rel="me noopener">{E(n)}</a></li>' for n, u in LINKS) + f'<li><a href="{DONATE}" rel="noopener">{E(t["support"])}</a></li>'
+    links = ''.join(f'<li><a href="{u}" rel="me noopener">{E(n)}</a></li>' for n, u in LINKS)
     foot = ''.join(f'<a href="{u}">{E(n)}</a>' for n, u in t['foot'])
     h1a = E(t['h1a']).replace('/givememod', '<code>/givememod</code>')
     return f'''<!doctype html>
@@ -479,7 +475,7 @@ def page(lang):
 <title>{E(t['title'])}</title>
 <meta name="description" content="{E(t['desc'])}" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
-<meta name="author" content="Nerual Dreming" />
+<meta name="author" content="Emasoft" />
 <meta name="theme-color" content="#111214" />
 <meta name="color-scheme" content="dark" />
 <link rel="canonical" href="{url}" />
@@ -575,7 +571,7 @@ def main():
 
 givememod is a Claude Code skill packaged as a plugin. On `/givememod` (or "make me a mod") it reads the conversation, proposes the smallest mod that fits, copies one of 11 tested templates into the session's dev-mods folder, adapts it with 29 building blocks, checks it with `claude plugin validate` and `claude plugin test`, and lets Claude Code hot-reload it. Kept mods go to `~/.claude/skills/<name>/`, where Claude Code loads them as `<name>@skills-dir` with no install.
 
-- Install: `claude plugin marketplace add timoncool/givememod`, then `claude plugin install givememod@givememod` in any terminal (inside a terminal session `/plugin install givememod@givememod` works too).
+- Install: `claude plugin marketplace add Emasoft/givememod`, then `claude plugin install givememod@givememod` in any terminal (inside a terminal session `/plugin install givememod@givememod` works too).
 - Needs Claude Code 2.1.287+ in the terminal, 2.1.286+ in the desktop Code tab.
 - Inside: the decomposition of 3,057 public mods, techniques and reusable assets from 222 mod repositories read file by file, gotchas with the official limits, a test-kit guide, a review checklist.
 
