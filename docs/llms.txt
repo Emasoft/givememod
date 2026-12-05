@@ -4,7 +4,7 @@
 
 givememod is a Claude Code skill packaged as a plugin. On `/givememod` (or "make me a mod") it reads the conversation, proposes the smallest mod that fits, copies one of 11 tested templates into the session's dev-mods folder, adapts it with 29 building blocks, checks it with `claude plugin validate` and `claude plugin test`, and lets Claude Code hot-reload it. Kept mods go to `~/.claude/skills/<name>/`, where Claude Code loads them as `<name>@skills-dir` with no install.
 
-- Install: `claude plugin marketplace add timoncool/givememod`, then `claude plugin install givememod@givememod` in any terminal (inside a terminal session `/plugin install givememod@givememod` works too).
+- Install: `claude plugin marketplace add Emasoft/givememod`, then `claude plugin install givememod@givememod` in any terminal (inside a terminal session `/plugin install givememod@givememod` works too).
 - Needs Claude Code 2.1.287+ in the terminal, 2.1.286+ in the desktop Code tab.
 - Inside: the decomposition of 3,057 public mods, techniques and reusable assets from 222 mod repositories read file by file, gotchas with the official limits, a test-kit guide, a review checklist.
 
@@ -23,8 +23,8 @@ givememod is a Claude Code skill packaged as a plugin. On `/givememod` (or "make
 
 ## Links
 
-- [Repository](https://github.com/timoncool/givememod)
-- [Page in English](https://timoncool.github.io/givememod/)
-- [Page in Russian](https://timoncool.github.io/givememod/ru.html)
-- [Page in Chinese](https://timoncool.github.io/givememod/zh.html)
-- [Changelog](https://github.com/timoncool/givememod/blob/main/CHANGELOG.md)
+- [Repository](https://github.com/Emasoft/givememod)
+- [Page in English](https://emasoft.github.io/givememod/)
+- [Page in Russian](https://emasoft.github.io/givememod/ru.html)
+- [Page in Chinese](https://emasoft.github.io/givememod/zh.html)
+- [Changelog](https://github.com/Emasoft/givememod/blob/main/CHANGELOG.md)
