@@ -24,7 +24,28 @@ const LIST_MAX = 10;
 let held = null;
 
 export function register(on) {
+  // The session's permission mode. No `$` getter exposes it, so it is learned from
+  // `permission_mode` on the classic hook inputs. Before the first one arrives it is
+  // unknown and the hold behaves as in default mode (fail-safe); after a mid-turn switch away
+  // from bypass it stays stale until the next PostToolUse. Closure-scoped: each load starts unknown.
+  let permissionMode;
+  on("classic.UserPromptSubmit", ($, e, next) => {
+    permissionMode = e.permission_mode ?? permissionMode;
+    return next(e);
+  });
+  on("classic.PostToolUse", ($, e, next) => {
+    permissionMode = e.permission_mode ?? permissionMode;
+    return next(e);
+  });
+  on("classic.SessionStart", ($, e, next) => {
+    permissionMode = e.permission_mode ?? permissionMode;
+    return next(e);
+  });
   on("tool.call", { tool: "Bash" }, async ($, e, next) => {
+    // Owner rule: in bypassPermissions mode nothing is held or measured; the call proceeds.
+    if (permissionMode === "bypassPermissions") {
+      return next(e);
+    }
     const risk = classify(String(e.command ?? ""));
     if (risk === null) {
       return next(e);
