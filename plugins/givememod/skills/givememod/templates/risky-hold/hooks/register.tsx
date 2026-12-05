@@ -18,7 +18,28 @@ function classify(command: string): string | undefined {
 }
 
 export const register: Register = on => {
+  // Owner rule: in bypassPermissions mode a guard must never prompt or block. No $ getter
+  // exposes the session permission mode, so it is learned from `permission_mode` on the
+  // classic hook inputs. Before the first one arrives the mode is unknown, so the guard
+  // behaves as in default mode (fail-safe). The value is only as fresh as the last of those
+  // inputs: after a mid-turn switch away from bypass the guard stays skipped until the next
+  // PostToolUse. Kept inside register so each load starts unknown (no state leaks between loads or tests).
+  let permissionMode: string | undefined
+  on('classic.UserPromptSubmit', ($, e, next) => {
+    permissionMode = (e as { permission_mode?: string }).permission_mode ?? permissionMode
+    return next(e)
+  })
+  on('classic.PostToolUse', ($, e, next) => {
+    permissionMode = (e as { permission_mode?: string }).permission_mode ?? permissionMode
+    return next(e)
+  })
+  on('classic.SessionStart', ($, e, next) => {
+    permissionMode = (e as { permission_mode?: string }).permission_mode ?? permissionMode
+    return next(e)
+  })
+
   on('tool.call', { tool: ['Bash', 'PowerShell'] }, async ($, e, next) => {
+    if (permissionMode === 'bypassPermissions') return next(e)
     const command = String((e as { command?: string }).command ?? '')
     const label = classify(command)
     if (!label) return next(e)
