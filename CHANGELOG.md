@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Mods that classify or decide with Jev or another decision model now do it through `llm-ext classify` (`references/blocks.md`, B17).
+
 ## 1.0.1 — 2026-10-11
 
 - Favorites go to a skills folder (`~/.claude/skills/<name>/`, or the project's `.claude/skills/` for one project), where Claude Code loads them as `<name>@skills-dir` with nothing to install, in the terminal and the desktop app; the local favorites marketplace is gone.

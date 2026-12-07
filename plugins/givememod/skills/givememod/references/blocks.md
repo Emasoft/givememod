@@ -302,6 +302,34 @@ const f = await $.model.fork({ prompt: 'Is the task done? Answer yes or no.' }) 
 - It bills the person's plan or key. Gate it: main loop only, `reason === 'answer'`, the turn changed something, and an off switch in `$.store`.
 - Through Bedrock, Vertex or a gateway put the static text at the start of `prompt`, not in `system`.
 
+### Classify or decide: `llm-ext`, not Jev by hand
+
+Any label, yes/no, ranking or other decision a mod would give to Jev or another decision ("System One") model goes through the `llm-ext` CLI. It picks the model, remote or local; the mod holds no API key, no endpoint and no model name.
+
+```ts
+const PROFILE = ''   // '' = the person's own classifier profile
+
+async function decide($: EngineInterface, text: string, labels: Record<string, string>) {
+  try {
+    const r = await $.process.run(['llm-ext', 'classify', 'label', '--json', '--quiet', '--command_timeout', '20',
+      ...(PROFILE ? ['--profile', PROFILE] : [])], {
+      stdin: JSON.stringify({ items: [{ id: 'x', text }],
+        classes: Object.entries(labels).map(([id, description]) => ({ id, description })) }),
+      timeoutMs: 60000 })
+    if (r.exitCode !== 0) return 'unknown'
+    const row = JSON.parse(r.stdout).decision.rows[0]
+    return row?.auto ? String(row.label) : 'unknown'   // auto: confident and clear of the runner-up
+  } catch { return 'unknown' }                         // not installed, timed out or unreadable
+}
+// await decide($, text, { failure: 'something broke', success: 'all fine' })
+```
+
+- Other decisions: `filter` (yes/no; `{ question, items }` on stdin, then `decision.rows[].p`), `rank`, `find`, `compare`, `screen` (prompt injection), `verify`; `llm-ext classify --help`. A call took about 3 s: unless a guard needs the answer first, run it after the turn (B28), and cache by text.
+- `'unknown'` must be safe: a guard asks (or, in bypassPermissions mode, lets the call through), a display shows nothing. Never fall back to calling Jev directly.
+- Profile: leave it out unless the person names one. `--profile local-decision` is free and stays on the machine (Apple silicon, its server running). For free services only they ask for `--profile free`, but 14.7.18 refuses it on `classify` ("accepted profile types: classifier"): try it, and if it is refused say so and offer `local-decision`; never switch to a paid profile silently.
+- The default profile sends the text to an outside service and can cost money: never pass secrets, and say so in the mod's README. Label one item per call until [packed items are fixed](https://github.com/Emasoft/llm-externalizer-plugin/issues/34).
+- Before building, run `llm-ext classify ping`. If it is missing, say that the mod needs the llm-externalizer plugin.
+
 ## B18. Processes, files, network, environment
 
 - `$.process.run(['git','status'], { timeoutMs })` → `{ exitCode, stdout, stderr }` whatever the exit code; rejects if the program cannot start or times out (30 s default, 10 min max): wrap it. No shell: argv is an array. On Windows prefer absolute paths for non-PATH binaries.
