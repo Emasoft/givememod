@@ -304,7 +304,7 @@ const f = await $.model.fork({ prompt: 'What is left to do? One line.' })   // t
 
 ### Classify or decide: `llm-ext`
 
-Every classifier or decision function of a mod goes through the `llm-ext` CLI: not Jev's API, another decision ("System One") model's API, `$.model.classify` or a Haiku prompt. The mod holds no API key, no endpoint and no model name: the person's classifier profile names the model, and when its service fails `llm-ext` tries the local decider, where one is running.
+Every classifier or decision function of a mod goes through the `llm-ext` CLI: not Jev's API, another decision ("System One") model's API or a Haiku prompt. The mod holds no API key, no endpoint and no model name: the person's classifier profile names the model, and when its service fails `llm-ext` tries the local decider, where one is running. One exception, chosen when the mod is built and never as a fallback at run time: when the person wants nothing sent outside their Claude account and `local-decision` does not answer, `$.model.classify(text, labels)` keeps the call on their plan; say so in the mod's README.
 
 ```ts
 const PROFILE = ''   // '' = the person's own classifier profile
@@ -332,8 +332,8 @@ async function decide($: EngineInterface, text: string, labels: Record<string, s
 
 - Other decisions: `filter` (yes/no; `{ question, items }` on stdin, then `decision.rows[].p`), `rank`, `find`, `compare`, `screen` (prompt injection), `verify`; `llm-ext classify --help`. A call took about 3 s: unless a guard needs the answer first, run it after the turn (B28), and cache by text.
 - `'unknown'` must be safe: a guard asks (or, in bypassPermissions mode, lets the call through), a display shows nothing. Never fall back to calling a model directly.
-- Profile: leave it out unless the person names one. Never switch to a paid profile silently.
-- Free services only: `classify` in 14.7.18 refuses `--profile free` ([#36](https://github.com/Emasoft/llm-externalizer-plugin/issues/36)). A classifier profile on a free model works: with the person's yes (in bypassPermissions mode: proceed and report), add this under `profiles:` in `~/.llm-externalizer/settings.yaml` and set `PROFILE = 'free-decider'`:
+- Profile: leave it out unless the person names one, and pass the one they name as written. Never switch to a paid profile silently.
+- Free services only: first run `llm-ext classify ping --profile free --no_call`; if it passes, set `PROFILE = 'free'`. In 14.7.18 it is refused ("accepted profile types: classifier", [#36](https://github.com/Emasoft/llm-externalizer-plugin/issues/36)); only then, with the person's yes (in bypassPermissions mode: proceed and report), add this classifier profile under `profiles:` in `~/.llm-externalizer/settings.yaml` and set `PROFILE = 'free-decider'`:
   ```yaml
   free-decider:
     profile-type: classifier
@@ -341,7 +341,8 @@ async function decide($: EngineInterface, text: string, labels: Record<string, s
     model: perplexity/pplx-decider-v1.3:free
     api_key: $OPENROUTER_API_KEY
   ```
-- Nothing leaves the machine: `--profile local-decision` (Apple silicon, its server running). On a busy Mac it gave no answer in 120 s, so try it before relying on it, and raise both timeouts.
+  Tested on one short text: 3 calls, the right label each time, $0. Its rate limits and what the free service keeps of the text were not checked: say so in the mod's README.
+- Nothing leaves the machine: `--profile local-decision` (Apple silicon, its server running). In two tries here it gave no answer in 60 s or 120 s, cause unknown: try it before relying on it, and raise both timeouts.
 - Every other profile sends the text to an outside service, and the default one can cost money: never pass secrets, and say so in the mod's README. Label one item per call until [packed items are fixed](https://github.com/Emasoft/llm-externalizer-plugin/issues/34).
 - Before building, run `llm-ext classify ping`; if `llm-ext` is missing, say that the mod needs the llm-externalizer plugin. The mod runs with Claude Code's own environment: started from the Dock it may lack `llm-ext`, `node` or the API key although the ping passed, and the toast then says which.
 
