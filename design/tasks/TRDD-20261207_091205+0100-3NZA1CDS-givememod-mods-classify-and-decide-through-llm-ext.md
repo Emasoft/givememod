@@ -4,7 +4,7 @@ title: givememod mods classify and decide through llm-ext
 column: backburner
 status: tasked
 created: 2026-12-07T09:12:05+0100
-updated: 2026-12-07T09:12:05+0100
+updated: 2026-12-07T20:42:29+0100
 current-owner: main-agent@givememod
 created-by: main-agent@givememod
 task-type: docs
@@ -22,6 +22,7 @@ approval-datetime: 2026-12-07T09:12:05+0100
 ## User order (2026-12-07, verbatim)
 
 > when givememod creates a mod that uses jev or another system-one model, it should use llm-ext for the classifiers/decision functions. llm-ext will take care of using the best and cheapest models remotely or locally. even only free api services if the `--profile free` is used in the command.
+Second order: "the addition of the llm-ext was good. but you also need to add all the other ways to use jev or other classifier/system-one models as find in the plugin skills and docs currently installed"
 
 ## Done
 
@@ -32,6 +33,7 @@ B17 in `plugins/givememod/skills/givememod/references/blocks.md` and step 3 of `
 - [ ] Owner decision: keep or remove the `$.model.classify` exception (a mod kept inside the Claude account). It ships marked "pending the owner's confirmation".
 - [ ] llm-ext 14.7.18 refuses `--profile free` on classify (Emasoft/llm-externalizer-plugin#36). B17 falls back to a user-added classifier profile on `perplexity/pplx-decider-v1.3:free`. Revisit when #36 ships.
 - [ ] B17 free check: replace "if it answers" with "exit 0 and a label in decision.rows[0]".
+- [ ] Survey every installed plugin skill and doc for ways to call Jev or another classifier model, and add each to blocks.md B17
 
 ## Approval log
 
