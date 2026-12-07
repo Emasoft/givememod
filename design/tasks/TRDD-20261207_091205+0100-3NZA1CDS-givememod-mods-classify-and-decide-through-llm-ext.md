@@ -4,7 +4,7 @@ title: givememod mods classify and decide through llm-ext
 column: backburner
 status: tasked
 created: 2026-12-07T09:12:05+0100
-updated: 2026-12-07T21:08:28+0100
+updated: 2026-12-07T21:13:25+0100
 current-owner: main-agent@givememod
 created-by: main-agent@givememod
 task-type: docs
@@ -28,13 +28,14 @@ Clarification: "the one i cited were enough, but ok. just remember that jev is b
 ## Done
 
 B17 in `plugins/givememod/skills/givememod/references/blocks.md` and step 3 of `SKILL.md`: classifier and decision functions call `llm-ext classify` through `$.process.run`; failures return `unknown` and toast once. Commits ba19041, a8e32c1, a6df7b9, 936c016, 15596ec (local, not pushed).
+- B17 routes landed: ad0493c (blocks.md), b718008 (SKILL.md), a7c87cd (techniques.md), 3b3f31b (CHANGELOG). Open: decision-model's keyless fallback spends the plan, same question as the $.model.classify exception.
 
 ## Open
 
 - [ ] Owner decision: keep or remove the `$.model.classify` exception (a mod kept inside the Claude account). It ships marked "pending the owner's confirmation".
 - [ ] llm-ext 14.7.18 refuses `--profile free` on classify (Emasoft/llm-externalizer-plugin#36). B17 falls back to a user-added classifier profile on `perplexity/pplx-decider-v1.3:free`. Revisit when #36 ships.
 - [ ] B17 free check: replace "if it answers" with "exit 0 and a label in decision.rows[0]".
-- [ ] Survey every installed plugin skill and doc for ways to call Jev or another classifier model, and add each to blocks.md B17
+- [x] Survey every installed plugin skill and doc for ways to call Jev or another classifier model, and add each to blocks.md B17
 - Spec for the B17 route edit (scratch copy for the worker): reports_dev/b17-routes/spec.md; the routes are llm-ext (default), $.jev.ask, $.decision.decide, direct System One fetch; confidence bar top>=0.85 and 0.5 ahead; noul >=0.9/<=0.1
 
 ## Approval log
