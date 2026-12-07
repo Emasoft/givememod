@@ -4,7 +4,7 @@ title: givememod mods classify and decide through llm-ext
 column: backburner
 status: tasked
 created: 2026-12-07T09:12:05+0100
-updated: 2026-12-07T20:42:29+0100
+updated: 2026-12-07T20:44:14+0100
 current-owner: main-agent@givememod
 created-by: main-agent@givememod
 task-type: docs
@@ -23,6 +23,7 @@ approval-datetime: 2026-12-07T09:12:05+0100
 
 > when givememod creates a mod that uses jev or another system-one model, it should use llm-ext for the classifiers/decision functions. llm-ext will take care of using the best and cheapest models remotely or locally. even only free api services if the `--profile free` is used in the command.
 Second order: "the addition of the llm-ext was good. but you also need to add all the other ways to use jev or other classifier/system-one models as find in the plugin skills and docs currently installed"
+Clarification: "the one i cited were enough, but ok. just remember that jev is bot the only decision model. there are many jev-like system-one models used by the plugins."
 
 ## Done
 
