@@ -1,0 +1,38 @@
+---
+trdd-id: 3NZA1CDS
+title: givememod mods classify and decide through llm-ext
+column: backburner
+status: tasked
+created: 2026-12-07T09:12:05+0100
+updated: 2026-12-07T09:12:05+0100
+current-owner: main-agent@givememod
+created-by: main-agent@givememod
+task-type: docs
+min-approval-requirement: none
+assignee: main-agent@givememod
+mandate: true
+mandated-by: none
+approved: true
+approval-judge: main-agent@givememod
+approval-datetime: 2026-12-07T09:12:05+0100
+---
+
+# givememod mods classify and decide through llm-ext
+
+## User order (2026-12-07, verbatim)
+
+> when givememod creates a mod that uses jev or another system-one model, it should use llm-ext for the classifiers/decision functions. llm-ext will take care of using the best and cheapest models remotely or locally. even only free api services if the `--profile free` is used in the command.
+
+## Done
+
+B17 in `plugins/givememod/skills/givememod/references/blocks.md` and step 3 of `SKILL.md`: classifier and decision functions call `llm-ext classify` through `$.process.run`; failures return `unknown` and toast once. Commits ba19041, a8e32c1, a6df7b9, 936c016, 15596ec (local, not pushed).
+
+## Open
+
+- [ ] Owner decision: keep or remove the `$.model.classify` exception (a mod kept inside the Claude account). It ships marked "pending the owner's confirmation".
+- [ ] llm-ext 14.7.18 refuses `--profile free` on classify (Emasoft/llm-externalizer-plugin#36). B17 falls back to a user-added classifier profile on `perplexity/pplx-decider-v1.3:free`. Revisit when #36 ships.
+- [ ] B17 free check: replace "if it answers" with "exit 0 and a label in decision.rows[0]".
+
+## Approval log
+
+- 2026-12-07T09:12:05+0100 — MANDATE issued by main-agent@givememod (min-approval-requirement: none). Pre-approved: issuer authority >= required approver. No approval request was sent.
