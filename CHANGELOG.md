@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Mods that classify or decide with Jev or another decision model now do it through `llm-ext classify` (`references/blocks.md`, B17).
+- Classifier and decision functions of a mod now go through `llm-ext classify` instead of Jev or another model called directly (`references/blocks.md`, B17).
 
 ## 1.0.1 — 2026-10-11
 

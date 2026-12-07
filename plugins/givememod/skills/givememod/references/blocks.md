@@ -289,46 +289,61 @@ on('tool.call', { tool: 'mcp__my-mod__ticket' }, async ($, e) => {
 - Full name `mcp__<plugin>__<name>`. Register in `session.start` (awaited): a tool list that changes mid-session costs a cache rewrite. `isDeferred: false` (2.1.293+) lists it upfront instead of behind ToolSearch.
 - Template: `pinboard` (Claude pins decisions through its own tool).
 
-## B17. Call a model: `complete` or `fork`
+## B17. Call a model: `complete`, `fork` or `llm-ext`
 
 ```js
-const r = await $.model.complete({ model: 'haiku', system: 'One word: bug | feature | question.',
-  prompt: [{ text: RULES, cache: true }, { text: e.args }], maxTokens: 20, timeoutMs: 15000 })
-const label = r.isAnswered ? r.text.trim() : 'unknown'      // API failures do not reject: read isAnswered / reason
-const f = await $.model.fork({ prompt: 'Is the task done? Answer yes or no.' })   // the whole conversation, from cache
+const r = await $.model.complete({ model: 'haiku', system: 'Summarize in one line.',
+  prompt: [{ text: RULES, cache: true }, { text: e.args }], maxTokens: 60, timeoutMs: 15000 })
+const line = r.isAnswered ? r.text.trim() : ''              // API failures do not reject: read isAnswered / reason
+const f = await $.model.fork({ prompt: 'What is left to do? One line.' })   // the whole conversation, from cache
 ```
 
-- `complete` for a piece of text you hold; `fork` for questions about this conversation, right after a turn while the cache is warm. `nothing-to-fork` has no `usage`.
+- `complete` writes text from a piece of text you hold; `fork` answers about this conversation, right after a turn while the cache is warm. `nothing-to-fork` has no `usage`. A label, a yes/no, a ranking or another decision about text you hold goes to `llm-ext` (below).
 - It bills the person's plan or key. Gate it: main loop only, `reason === 'answer'`, the turn changed something, and an off switch in `$.store`.
 - Through Bedrock, Vertex or a gateway put the static text at the start of `prompt`, not in `system`.
 
-### Classify or decide: `llm-ext`, not Jev by hand
+### Classify or decide: `llm-ext`
 
-Any label, yes/no, ranking or other decision a mod would give to Jev or another decision ("System One") model goes through the `llm-ext` CLI. It picks the model, remote or local; the mod holds no API key, no endpoint and no model name.
+Every classifier or decision function of a mod goes through the `llm-ext` CLI: not Jev's API, another decision ("System One") model's API, `$.model.classify` or a Haiku prompt. The mod holds no API key, no endpoint and no model name: the person's classifier profile names the model, and when its service fails `llm-ext` tries the local decider, where one is running.
 
 ```ts
 const PROFILE = ''   // '' = the person's own classifier profile
+let warned = false
 
 async function decide($: EngineInterface, text: string, labels: Record<string, string>) {
+  let why = ''
   try {
     const r = await $.process.run(['llm-ext', 'classify', 'label', '--json', '--quiet', '--command_timeout', '20',
       ...(PROFILE ? ['--profile', PROFILE] : [])], {
       stdin: JSON.stringify({ items: [{ id: 'x', text }],
         classes: Object.entries(labels).map(([id, description]) => ({ id, description })) }),
       timeoutMs: 60000 })
-    if (r.exitCode !== 0) return 'unknown'
-    const row = JSON.parse(r.stdout).decision.rows[0]
-    return row?.auto ? String(row.label) : 'unknown'   // auto: confident and clear of the runner-up
-  } catch { return 'unknown' }                         // not installed, timed out or unreadable
+    if (r.exitCode === 0) {
+      const row = JSON.parse(r.stdout).decision.rows[0]
+      return row?.auto ? String(row.label) : 'unknown'   // auto: confident and clear of the runner-up
+    }
+    why = r.stderr.split('\n').find(line => line.startsWith('llm-ext:')) ?? `llm-ext: exit ${r.exitCode}`
+  } catch (err) { why = `llm-ext: ${err}` }              // not installed, killed or unreadable
+  if (!warned) { warned = true; $.ui.toast(why) }        // once per load: a mod that never decides must say so
+  return 'unknown'
 }
 // await decide($, text, { failure: 'something broke', success: 'all fine' })
 ```
 
 - Other decisions: `filter` (yes/no; `{ question, items }` on stdin, then `decision.rows[].p`), `rank`, `find`, `compare`, `screen` (prompt injection), `verify`; `llm-ext classify --help`. A call took about 3 s: unless a guard needs the answer first, run it after the turn (B28), and cache by text.
-- `'unknown'` must be safe: a guard asks (or, in bypassPermissions mode, lets the call through), a display shows nothing. Never fall back to calling Jev directly.
-- Profile: leave it out unless the person names one. `--profile local-decision` is free and stays on the machine (Apple silicon, its server running). For free services only they ask for `--profile free`, but 14.7.18 refuses it on `classify` ("accepted profile types: classifier"): try it, and if it is refused say so and offer `local-decision`; never switch to a paid profile silently.
-- The default profile sends the text to an outside service and can cost money: never pass secrets, and say so in the mod's README. Label one item per call until [packed items are fixed](https://github.com/Emasoft/llm-externalizer-plugin/issues/34).
-- Before building, run `llm-ext classify ping`. If it is missing, say that the mod needs the llm-externalizer plugin.
+- `'unknown'` must be safe: a guard asks (or, in bypassPermissions mode, lets the call through), a display shows nothing. Never fall back to calling a model directly.
+- Profile: leave it out unless the person names one. Never switch to a paid profile silently.
+- Free services only: `classify` in 14.7.18 refuses `--profile free` ([#36](https://github.com/Emasoft/llm-externalizer-plugin/issues/36)). A classifier profile on a free model works: with the person's yes (in bypassPermissions mode: proceed and report), add this under `profiles:` in `~/.llm-externalizer/settings.yaml` and set `PROFILE = 'free-decider'`:
+  ```yaml
+  free-decider:
+    profile-type: classifier
+    api: openrouter-remote
+    model: perplexity/pplx-decider-v1.3:free
+    api_key: $OPENROUTER_API_KEY
+  ```
+- Nothing leaves the machine: `--profile local-decision` (Apple silicon, its server running). On a busy Mac it gave no answer in 120 s, so try it before relying on it, and raise both timeouts.
+- Every other profile sends the text to an outside service, and the default one can cost money: never pass secrets, and say so in the mod's README. Label one item per call until [packed items are fixed](https://github.com/Emasoft/llm-externalizer-plugin/issues/34).
+- Before building, run `llm-ext classify ping`; if `llm-ext` is missing, say that the mod needs the llm-externalizer plugin. The mod runs with Claude Code's own environment: started from the Dock it may lack `llm-ext`, `node` or the API key although the ping passed, and the toast then says which.
 
 ## B18. Processes, files, network, environment
 
