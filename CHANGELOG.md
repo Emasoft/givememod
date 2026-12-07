@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Classifier and decision functions of a mod now go through `llm-ext classify` instead of Jev or another model called directly (`references/blocks.md`, B17).
+- A mod may use `$.model.classify` instead, chosen when it is built, only when the person wants nothing sent outside their Claude account. For free services only, givememod tries `--profile free` first and, while `llm-ext` refuses it on `classify`, offers a classifier profile on a free decider.
 
 ## 1.0.1 — 2026-10-11
 
