@@ -302,9 +302,16 @@ const f = await $.model.fork({ prompt: 'What is left to do? One line.' })   // t
 - It bills the person's plan or key. Gate it: main loop only, `reason === 'answer'`, the turn changed something, and an off switch in `$.store`.
 - Through Bedrock, Vertex or a gateway put the static text at the start of `prompt`, not in `system`.
 
-### Classify or decide: `llm-ext`
+### Classify or decide: pick one route when the mod is built
 
-Every classifier or decision function of a mod goes through the `llm-ext` CLI: not Jev's API, another decision ("System One") model's API or a Haiku prompt. The mod holds no API key, no endpoint and no model name: the person's classifier profile names the model, and when its service fails `llm-ext` tries the local decider, where one is running. One exception, chosen when the mod is built and never as a fallback at run time: when the person wants nothing sent outside their Claude account and `local-decision` does not answer, `$.model.classify(text, labels)` keeps the call on their plan; say so in the mod's README.
+A label, a yes/no, a ranking or another decision about text goes to a decision ("System One") model through one of these routes. Pick the route when the mod is built, from what the person has; `llm-ext` is the default. Never switch routes at run time. Every route keeps one contract: return the answer only when the model is confident, else `'unknown'`, and toast once per load when the route fails. No key value in the mod's source, and a key goes only to the URL of the provider that issued it. One exception, chosen when the mod is built: when the person wants nothing sent outside their Claude account and `local-decision` does not answer, `$.model.classify(text, labels)` keeps the call on their plan; say so in the mod's README.
+
+| Route | Needs | Cost | Text goes to | When missing |
+|---|---|---|---|---|
+| `llm-ext classify` (default, below) | the llm-externalizer plugin | the person's classifier profile; `free-decider` tested at $0 | the profile's service, or the local decider | `$.process.run` rejects |
+| `$.jev.ask` | the jev mod enabled and one provider key (`JEV_PROVIDER` picks) | paid per input token | that gateway | `$.jev` is undefined |
+| `$.decision.decide` | the decision-model mod enabled; a key is optional | with a key, Jev (paid); without, a small Claude model on the person's plan | its `endpoint`, or Claude | `$.decision` is undefined |
+| `$.http.fetch` to a System One endpoint | a key the person supplies, read with a literal `$.env.get('…')` | paid | that endpoint | the mod fails closed |
 
 ```ts
 const PROFILE = ''   // '' = the person's own classifier profile
@@ -331,8 +338,8 @@ async function decide($: EngineInterface, text: string, labels: Record<string, s
 ```
 
 - Other decisions: `filter` (yes/no; `{ question, items }` on stdin, then `decision.rows[].p`), `rank`, `find`, `compare`, `screen` (prompt injection), `verify`; `llm-ext classify --help`. A call took about 3 s: unless a guard needs the answer first, run it after the turn (B28), and cache by text.
-- `'unknown'` must be safe: a guard asks (or, in bypassPermissions mode, lets the call through), a display shows nothing. Never fall back at run time to calling a model directly.
-- Profile: leave it out unless the person names one, and pass the one they name as written. Never switch to a paid profile silently.
+- `'unknown'` must be safe: a guard asks (or, in bypassPermissions mode, lets the call through), a display shows nothing. Never switch to another route at run time.
+- Profile: leave it out unless the person names one, and pass the one they name as written. Never switch to a paid profile silently. The profile names the model; when its service fails, `llm-ext` answers from the local decider where one is running.
 - Free services only: first send one real question, `printf 'npm test failed' | llm-ext classify label - --labels "failure,success" --json --profile free --command_timeout 20`; if it answers, set `PROFILE = 'free'`. In 14.7.18 it is refused ("accepted profile types: classifier", [#36](https://github.com/Emasoft/llm-externalizer-plugin/issues/36)); only then, with the person's yes (in bypassPermissions mode: proceed and report), add this classifier profile under `profiles:` in `~/.llm-externalizer/settings.yaml` and set `PROFILE = 'free-decider'`:
   ```yaml
   free-decider:
@@ -345,6 +352,29 @@ async function decide($: EngineInterface, text: string, labels: Record<string, s
 - Nothing leaves the machine: `--profile local-decision` (Apple silicon, its server running). In two tries here it gave no answer in 60 s or 120 s, cause unknown: try it before relying on it, and raise both timeouts.
 - Every other profile sends the text to an outside service, and the default one can cost money: never pass secrets, and say so in the mod's README. Label one item per call until [packed items are fixed](https://github.com/Emasoft/llm-externalizer-plugin/issues/34).
 - Before building, run `llm-ext classify ping`; if `llm-ext` is missing, say that the mod needs the llm-externalizer plugin. The mod runs with Claude Code's own environment: started from the Dock it may lack `llm-ext`, `node` or the API key although the ping passed, and the toast then says which.
+
+### The other routes
+
+```ts
+const QUESTION = { kind: { type: 'choice', instructions: 'What the status line reports.',
+  criteria: { failure: 'something broke', success: 'all fine', none: 'neither' } } }
+const { answers } = await $.jev.ask({ state: { text }, questions: QUESTION })          // jev mod
+const r = await $.decision.decide({ purpose: 'label a status line', state: { text }, questions: QUESTION })  // decision-model mod
+
+function confident(a) {                    // top at least 0.85 and 0.5 ahead of the runner-up
+  if (a.type === 'noul') return a.noul >= 0.9 ? 'yes' : a.noul <= 0.1 ? 'no' : 'unknown'
+  const [top, next = 0] = Object.values(a.probabilities).sort((x, y) => y - x)
+  return top >= 0.85 && top - next >= 0.5 ? String(a.choice ?? a.score) : 'unknown'
+}
+```
+
+- Read `probabilities`, not `confidence`: the jev mod's types say `confidence` may be absent, and decision-model's Claude fallback always sets it to 1. A noul answer is its probability.
+- `$.jev.ask` throws when no provider key is set, when the gateway answers with an error, or when a question is left unanswered: wrap it like the `llm-ext` call. Keys it reads: `TYPESAFE_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `CLOUDFLARE_API_TOKEN` with `CLOUDFLARE_ACCOUNT_ID`, `LITELLM_PROXY_BASE_URL` with `LITELLM_API_KEY`, or `JEV_ENDPOINT` with `JEV_API_KEY`. Check `$.jev` before calling, and say in the README that the mod needs the jev mod.
+- `$.decision.decide({ questions: {} })` returns `{ backend: 'none' }` without a call: a presence check. It sends its key as `Bearer` to its `endpoint`, taking it from its `apiKey` option, else `OPENROUTER_API_KEY`, else `TYPESAFE_API_KEY`: a person with only an OpenRouter key must keep `endpoint: openrouter`, or that key goes to another provider. Without a key it answers from a small Claude model on the person's plan, with one-hot probabilities that always pass the bar above: say in the README that those answers are not calibrated. A mod that cannot work without it lists `"decision-model"` under `dependencies` in `plugin.json`.
+- Direct fetch: POST `{ model, state, questions }` with `Authorization: Bearer <key>` to `https://api.typesafe.ai/v1/systemone` (model `jev-latest`, key `TYPESAFE_API_KEY`) or to `https://openrouter.ai/api/alpha/decisions` (model `typesafe/jev-1.13`, key `OPENROUTER_API_KEY`; the jev mod's README says this one was exercised live, and its code says `/api/v1/systemone` answers 404). Both URLs come from the jev mod and were not tested here. `$.http.fetch` takes no abort signal: race it with `$.clock.after`. Parse the reply strictly and fail closed.
+- Not tested, so not offered as working: `$.mcp.call('jev', …)` to a user-level jev MCP server (`$.mcp.connect` reaches only servers the plugin's own manifest lists); a direct fetch to the local mlx-decision server (reach it through `llm-ext --profile local-decision`); ScaleDown `classify-1` (`POST https://api.scaledown.ai/classify`, header `x-api-key`, body `{ text, labels }`).
+- Command-line tools through `$.process.run`, each needing its own install and its own provider key: quicksilver (`node <path>/qs.mjs classify --labels a,b --items <file> --json`) and `jgrep --rows <file> --questions <q.json> --json`.
+- Models these routes reach: Jev (TypeSafe, and through OpenRouter, Vercel, Cloudflare or LiteLLM); elephant-1 on a local mlx-decision server, through `llm-ext` only; perplexity pplx-decider, through the `free-decider` profile; ScaleDown classify-1; a small Claude model (`$.model.classify`, decision-model's keyless fallback).
 
 ## B18. Processes, files, network, environment
 
