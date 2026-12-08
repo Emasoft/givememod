@@ -289,7 +289,7 @@ on('tool.call', { tool: 'mcp__my-mod__ticket' }, async ($, e) => {
 - Full name `mcp__<plugin>__<name>`. Register in `session.start` (awaited): a tool list that changes mid-session costs a cache rewrite. `isDeferred: false` (2.1.293+) lists it upfront instead of behind ToolSearch.
 - Template: `pinboard` (Claude pins decisions through its own tool).
 
-## B17. Call a model: `complete`, `fork` or `llm-ext`
+## B17. Call a model: `complete`, `fork` or a decision model
 
 ```js
 const r = await $.model.complete({ model: 'haiku', system: 'Summarize in one line.',
@@ -298,7 +298,7 @@ const line = r.isAnswered ? r.text.trim() : ''              // API failures do n
 const f = await $.model.fork({ prompt: 'What is left to do? One line.' })   // the whole conversation, from cache
 ```
 
-- `complete` writes text from a piece of text you hold; `fork` answers about this conversation, right after a turn while the cache is warm. `nothing-to-fork` has no `usage`. A label, a yes/no, a ranking or another decision about text you hold goes to `llm-ext` (below).
+- `complete` writes text from a piece of text you hold; `fork` answers about this conversation, right after a turn while the cache is warm. `nothing-to-fork` has no `usage`. A label, a yes/no, a ranking or another decision about text you hold goes to a decision model (below).
 - It bills the person's plan or key. Gate it: main loop only, `reason === 'answer'`, the turn changed something, and an off switch in `$.store`.
 - Through Bedrock, Vertex or a gateway put the static text at the start of `prompt`, not in `system`.
 
@@ -362,7 +362,7 @@ const { answers } = await $.jev.ask({ state: { text }, questions: QUESTION })   
 const r = await $.decision.decide({ purpose: 'label a status line', state: { text }, questions: QUESTION })  // decision-model mod
 
 function confident(a) {                    // top at least 0.85 and 0.5 ahead of the runner-up
-  if (a.type === 'noul') return a.noul >= 0.9 ? 'yes' : a.noul <= 0.1 ? 'no' : 'unknown'
+  if ('noul' in a) return a.noul >= 0.9 ? 'yes' : a.noul <= 0.1 ? 'no' : 'unknown'   // raw System One answers may lack `type`
   const [top, next = 0] = Object.values(a.probabilities).sort((x, y) => y - x)
   return top >= 0.85 && top - next >= 0.5 ? String(a.choice ?? a.score) : 'unknown'
 }
