@@ -5,7 +5,7 @@ const OK = { result: { stdout: '', stderr: '', interrupted: false } }
 
 // `permissions` is what the settings answer for the key `permissions` (the guard reads it until a classic event tells it the mode); {} keeps the tests off the real settings.
 function answering(on: Parameters<TestBody>[1], pick: () => string | null, permissions: Record<string, unknown> = {}) {
-  on('settings.read', () => ({ permissions }) as never)
+  on('settings.read', () => ({ value: { permissions } }) as never)
   on('tool.call', ($, e) => {
     if (e.tool !== 'AskUserQuestion') return OK
     const answer = pick()
