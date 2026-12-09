@@ -2,6 +2,7 @@ node_modules/
 .claude-plugin/types/
 **/.claude-plugin/types/
 __pycache__/
+/*_dev/
 plugins/givememod/skills/givememod/references/official/*.md
 !plugins/givememod/skills/givememod/references/official/README.md
 # >>> ai-maestro-janitor: credential ignore rules (TRDD-V4DQJ1NV) >>>

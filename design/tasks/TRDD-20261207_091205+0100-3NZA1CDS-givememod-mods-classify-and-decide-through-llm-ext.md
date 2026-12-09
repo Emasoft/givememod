@@ -4,7 +4,7 @@ title: givememod mods classify and decide through llm-ext
 column: backburner
 status: tasked
 created: 2026-12-07T09:12:05+0100
-updated: 2026-12-09T09:40:26+0100
+updated: 2026-12-09T10:28:12+0100
 current-owner: main-agent@givememod
 created-by: main-agent@givememod
 task-type: docs
@@ -47,3 +47,4 @@ B17 in `plugins/givememod/skills/givememod/references/blocks.md` and step 3 of `
 USER (verbatim): "ask the advisor about the classify method. you must be flexible in offering various solutions when implementing the mods, so multiple methods to access jev or llm-ext classifiers, or openrouter decision models, etc. but not so flexible to include everything. decide yourself after asking the advisor opinion."
 USER (verbatim): "you should integrate some informations from the skill /jevify that is like givememod but for jev and jev like classifiers. extract the informations that givememod could use to develop mods using jev."
 ADVISOR (2026-12-09): keep B17 at four routes (llm-ext classify default, $.jev.ask, $.decision.decide, one OpenRouter direct fetch); admission rule = ran on this machine, returns a distribution confident() can gate, distinct access path. Decide the $.model.classify exception and the decision-model keyless Claude fallback once, together. STATUS: pending route-check worker report; SKILL.md:49 and B17 currently state the exception as settled and are under review. Jevify digest in reports_dev/jevify-digest/ (8 ranked edits).
+DECIDED 2026-12-09 (agent, after the advisor, per the order above): B17 keeps four routes: llm-ext classify (default), $.jev.ask and $.decision.decide (kept at the owner request, NOT run here, read from source), direct $.http.fetch to https://openrouter.ai/api/alpha/decisions (one live call: HTTP 200, 0.25 s, about $0.000014, probabilities map returned, one saturated sample 1/0/0). Cut: the $.model.classify exception (bare label, no probabilities; engine type copies mention 2.1.332 at most, 2.1.340 types not checked) and decision-model keyless Claude fallback (one-hot, read from code, not run). api.typesafe.ai/v1/systemone, MCP jev, ScaleDown, qs.mjs/jgrep CLI: not tested, not offered. Jevify digest edits applied to B17 (named thresholds, question-design box, errors and retry, batching, request-hash cache). Evidence: reports_dev/classify-route-check, reports_dev/openrouter-decisions-probe, reports_dev/jevify-digest, reports_dev/b17-edit. Card stays backburner; boxes 1-3 not closed.
