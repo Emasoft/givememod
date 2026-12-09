@@ -16,7 +16,7 @@ Eleven small, complete mods to copy and adapt. Each folder is a plugin (`.claude
 | `focus-timer` | `18:42 review [pause] [stop]` above the prompt, a toast at the end | `$.clock.every`, band Buttons | `/timer <minutes> [label]` · `/timer stop` | pomodoro cycles, sound (`$.audio.play`), pause while Claude works |
 | `starter` | the blank skeleton: a band, a `/starter` toggle kept in `$.store`, a fail-closed Bash guard, reload after `/clear` (also on `turn.start` where `classic.*` hooks are skipped), tests on both surfaces | everything a first mod needs | `/starter` | rename and replace |
 
-`risky-hold`, `turn-receipt` and the `starter` guard hook `tool.call` on Bash. While [#92533](https://github.com/anthropics/claude-code/issues/92533) is open, that makes every Bash call of an `Agent(isolation: "worktree")` subagent refused: leave them out of sessions that use worktree subagents. `focus-timer`'s sound idea plays only on macOS.
+`risky-hold`, `turn-receipt` and the `starter` guard hook `tool.call` on Bash. [#92533](https://github.com/anthropics/claude-code/issues/92533) is closed 2026-11-15, reported fixed in 2.1.288 (not re-tested here); on 2.1.287 and older a `tool.call` hook on Bash makes Bash calls in worktree subagents refused (`Agent(isolation: "worktree")`): on those builds leave them out of sessions that use worktree subagents. `focus-timer`'s sound idea plays only on macOS.
 
 ## Copying one
 

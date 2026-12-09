@@ -93,7 +93,7 @@ mod 需要 Claude Code 2.1.287+（桌面版 Code 标签页 2.1.286+）。插件�
 |---|---|
 | `SKILL.md` | 流程：情境 → 候选 → 构建 → 检查 → 调整 → 收藏 |
 | `references/picker.md` | 情境 → 模板对照表、一行提议、常见调整 |
-| `references/blocks.md` | 29 个带代码的构建块 |
+| `references/blocks.md` | 29 个带代码的构建块：信息栏、面板、标签页、守卫、暂停确认、`tool.check`、改写提示、定时器、状态、重绘 Claude Code 自带的行、模型工具、模型调用、Raster 与 blit、Client 模块、声音、名词、无重绘风暴的动画、所有界面、向模型传话、延后执行、会话间共享状态 |
 | `references/ui-cookbook.md` | 绘制位置、各界面支持的元素、焦点与快捷键、桌面版实测差异 |
 | `references/gotchas.md` | 所有已知的坑：症状 → 原因 → 解决、官方限制、内置守卫跳过的事件、未解决的 issue、早期版本的过时说法 |
 | `references/testing.md` | `claude-code/testing` 测试工具与可用的桩 |
@@ -117,7 +117,7 @@ mod 需要 Claude Code 2.1.287+（桌面版 Code 标签页 2.1.286+）。插件�
 
 ## 致谢
 
-基于 Anthropic 的 [mods 文档](https://code.claude.com/docs/en/plugins/mods/overview)、[内置 mods](https://github.com/anthropics/claude-code/tree/main/mods) 和 [示例 mods](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods)。公开 mod 地图来自 [karanb192/awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods)。坑与模式整合自 [`references/sources.md`](plugins/givememod/skills/givememod/references/sources.md) 中列出的社区 skill。示例 mod 作者：[hamzafer](https://github.com/hamzafer/claude-code-mods)、[sezaakgun](https://github.com/sezaakgun/cc-arcade)、[jarrodwatts](https://github.com/jarrodwatts/claude-image-view)（MIT）。
+基于 Anthropic 的 [mods 文档](https://code.claude.com/docs/en/plugins/mods/overview)、[内置 mods](https://github.com/anthropics/claude-code/tree/main/mods) 和 [示例 mods](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods)。公开 mod 地图来自 [karanb192/awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods)。坑与模式整合自 [`references/sources.md`](plugins/givememod/skills/givememod/references/sources.md) 中列出的社区 skill —— BeLazy167、Sstobo、DannyMac180、jclfocused、ysoftman、BorjaGM1、emanueledenaro、jamubc、tomada1114、nogu66、karanb192 等。示例 mod 作者：[hamzafer](https://github.com/hamzafer/claude-code-mods)、[sezaakgun](https://github.com/sezaakgun/cc-arcade)、[jarrodwatts](https://github.com/jarrodwatts/claude-image-view)（取自 [GGGODLIN 的分叉](https://github.com/GGGODLIN/cc-mod-image-view)，MIT）。
 
 ## 许可证
 

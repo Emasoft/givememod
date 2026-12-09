@@ -3,8 +3,8 @@
 ## Unreleased
 
 - B17 now lists every installed route to a decision model: `llm-ext classify` (default), `$.jev.ask` (jev mod), `$.decision.decide` (decision-model mod) and a direct System One fetch, with one confidence bar for all. The rule that a mod holds no endpoint or model name is dropped for the direct-fetch route; routes are still never switched at run time.
-- Classifier and decision functions of a mod now go through `llm-ext classify` instead of Jev or another model called directly (`references/blocks.md`, B17).
-- A mod may use `$.model.classify` instead (pending the owner's confirmation), chosen when it is built, only when the person wants nothing sent outside their Claude account. For free services only, givememod tries `--profile free` first and, while `llm-ext` refuses it on `classify`, offers a classifier profile on a free decider.
+- Classifier and decision functions of a mod call `llm-ext classify` through `$.process.run` by default; another route is chosen when the mod is built (`SKILL.md` step 3, `references/blocks.md`, B17).
+- A mod may use `$.model.classify` (`references/blocks.md`, B17) when the person wants nothing sent outside their Claude account and `local-decision` does not answer; chosen when the mod is built. For free services only, givememod tries `--profile free` first and, while `llm-ext` refuses it on `classify`, offers a classifier profile on a free decider.
 
 ## 1.0.1 — 2026-10-11
 
