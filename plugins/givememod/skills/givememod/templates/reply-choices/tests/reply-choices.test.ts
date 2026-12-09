@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 const BAND = {
   component: 'AbovePrompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} },
 } as const
 
 const ANSWER = 'Done. What next?\n\n1. Add tests for the parser\n2. **Ship** the fix to main\n3. Write the changelog'

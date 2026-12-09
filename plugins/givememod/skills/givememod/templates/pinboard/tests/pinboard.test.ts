@@ -16,7 +16,7 @@ test('Claude pins through its tool, the user through /pin, and both show in the 
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const r = await $.tool.call({ tool: 'mcp__pinboard__pin', kind: 'decision', text: 'Use Postgres, not SQLite' } as never)
   expect(String(r.result)).toContain('Pinned #1')
-  const c = await $.command.run({ command: 'pin', args: 'ask Vadim about the deploy window', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
+  const c = await $.command.run({ command: 'pin', args: 'ask the team about the deploy window', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
   expect(c.text).toContain('Pinned #2')
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ plugin: 'pinboard', surface, ...PANE })

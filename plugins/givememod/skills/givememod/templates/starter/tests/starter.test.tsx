@@ -3,7 +3,7 @@ import type { TestBody } from 'claude-code/testing'
 
 const BAND = {
   component: 'AbovePrompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} },
 } as const
 
 function world(on: Parameters<TestBody>[1]) {
@@ -21,6 +21,8 @@ test('a force push is denied and other Bash runs', async ($, on) => {
   await $.session.start({ cwd: '/tmp', surface: 'terminal', isInteractive: true })
   const denied = await $.tool.call({ tool: 'Bash', command: 'git push origin main --force' })
   expect(denied.deny).toContain('Force pushes are blocked')
+  const deniedShort = await $.tool.call({ tool: 'Bash', command: 'git push -f origin main' })
+  expect(deniedShort.deny).toContain('Force pushes are blocked')
   const ran = await $.tool.call({ tool: 'Bash', command: 'ls' })
   expect(ran.deny).toBeUndefined()
 })
