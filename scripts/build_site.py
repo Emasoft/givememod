@@ -11,7 +11,7 @@ DOCS = os.path.join(ROOT, 'docs')
 SITE = 'https://emasoft.github.io/givememod/'
 REPO = 'https://github.com/Emasoft/givememod'
 VERSION = '1.0.1'
-UPDATED = '2026-10-11'
+UPDATED = '2026-12-09'
 LANGS = ['en', 'ru', 'zh']
 FILES = {'en': 'index.html', 'ru': 'ru.html', 'zh': 'zh.html'}
 NAMES = {'en': 'EN', 'ru': 'RU', 'zh': '中文'}
@@ -30,6 +30,7 @@ T = {
         'desc': 'A Claude Code skill that reads the conversation, proposes the small mod that fits it, builds it from tested templates, loads it live in the terminal and the desktop app, and keeps the ones you like.',
         'og_alt': 'Say /givememod. Get a mod for the task in front of you.',
         'nav': [('cases', 'Cases'), ('how', 'How it works'), ('inside', 'Inside'), ('install', 'Install'), ('faq', 'FAQ')],
+        'nav_label': 'Sections',
         'h1a': 'Say /givememod.', 'h1b': 'Get a mod for this task.',
         'lead': 'A Claude Code skill. It reads what you are doing, builds the small mod that fits it, loads it live in the terminal or the desktop app, and tunes it until you like it.',
         'cta': 'Install', 'star': 'Star on GitHub',
@@ -77,7 +78,7 @@ T = {
         'where': [
             ('Terminal', 'Claude Code 2.1.287+: bands, panes, status line, toasts, held tool calls, commands.'),
             ('Desktop app', 'The Code tab of Claude Desktop, 2.1.286+: the same mods, drawn as cards, panes and toasts.'),
-            ('Elsewhere', 'Hooks also run in claude -p, the SDK and the VS Code panel, where nothing is drawn.'),
+            ('Elsewhere', 'Hooks also run in claude -p and the SDK, where nothing is drawn.'),
         ],
         'pc_h': 'Good and not so good',
         'pros_h': 'Good', 'cons_h': 'Not so good',
@@ -90,8 +91,8 @@ T = {
         'cons': [
             'Mods run with your permissions; a guard on Bash is a reminder, not a sandbox.',
             'The first mod of a session asks you to enable hot reloading.',
-            'Mods draw only in the terminal and the desktop Code tab; in VS Code and claude -p the hooks run without drawing.',
-            'A mod that hooks Bash breaks Bash in worktree subagents until Claude Code fixes it.',
+            'Mods draw in the terminal, the desktop Code tab and the VS Code extension (from extension 2.1.299); in claude -p the hooks run without drawing.',
+            'Reported fixed in 2.1.288; on 2.1.287 and older a mod that hooks Bash breaks Bash in worktree subagents.',
         ],
         'inst_h': 'Install',
         'inst': ['Add the marketplace (any terminal)', 'Install the plugin', 'Restart Claude Code, then in any session'],
@@ -118,6 +119,7 @@ T = {
         'desc': 'Скилл для Claude Code: читает диалог, предлагает маленький мод под задачу, собирает его из проверенных шаблонов, подгружает на лету в терминале и в десктопе и оставляет понравившиеся.',
         'og_alt': 'Пишешь /givememod и получаешь мод под текущую задачу.',
         'nav': [('cases', 'Кейсы'), ('how', 'Как работает'), ('inside', 'Что внутри'), ('install', 'Установка'), ('faq', 'Вопросы')],
+        'nav_label': 'Разделы',
         'h1a': 'Пишешь /givememod.', 'h1b': 'Получаешь мод под задачу.',
         'lead': 'Скилл для Claude Code. Смотрит, что ты делаешь, собирает маленький мод под это, подгружает его на лету в терминале или в десктопе и доводит, пока не понравится.',
         'cta': 'Установить', 'star': 'Звезда на GitHub',
@@ -165,7 +167,7 @@ T = {
         'where': [
             ('Терминал', 'Claude Code 2.1.287+: полосы, панели, строка статуса, уведомления, удержание вызовов, команды.'),
             ('Десктоп', 'Вкладка Code в Claude Desktop, 2.1.286+: те же моды, нарисованные карточками, панелями и уведомлениями.'),
-            ('Остальное', 'Хуки работают и в claude -p, SDK и панели VS Code, но там ничего не рисуется.'),
+            ('Остальное', 'Хуки работают и в claude -p и SDK, но там ничего не рисуется.'),
         ],
         'pc_h': 'Плюсы и минусы',
         'pros_h': 'Плюсы', 'cons_h': 'Минусы',
@@ -178,8 +180,8 @@ T = {
         'cons': [
             'Моды работают с твоими правами; гард на Bash это напоминание, а не песочница.',
             'Первый мод в сессии попросит включить hot reload.',
-            'Моды рисуют только в терминале и во вкладке Code десктопа; в VS Code и claude -p хуки работают без отрисовки.',
-            'Мод с хуком на Bash ломает Bash у сабагентов в worktree, пока это не починят в Claude Code.',
+            'Моды рисуют в терминале, во вкладке Code десктопа и в расширении VS Code (с версии расширения 2.1.299); в claude -p хуки работают без отрисовки.',
+            'По сообщениям, исправлено в 2.1.288; в 2.1.287 и старее мод с хуком на Bash ломает Bash у сабагентов в worktree.',
         ],
         'inst_h': 'Установка',
         'inst': ['Добавь маркетплейс (в любом терминале)', 'Установи плагин', 'Перезапусти Claude Code и в любой сессии'],
@@ -206,6 +208,7 @@ T = {
         'desc': '一个 Claude Code skill：读懂对话，提出合适的小 mod，用测试过的模板构建，在终端和桌面版中实时加载，并保留你喜欢的那些。',
         'og_alt': '输入 /givememod，得到适合当前任务的 mod。',
         'nav': [('cases', '场景'), ('how', '原理'), ('inside', '内容'), ('install', '安装'), ('faq', '问答')],
+        'nav_label': '导航',
         'h1a': '输入 /givememod。', 'h1b': '得到适合这项任务的 mod。',
         'lead': '一个 Claude Code skill。它看你在做什么，构建合适的小 mod，在终端或桌面版中实时加载，并按你的意见调整。',
         'cta': '安装', 'star': '在 GitHub 上加星',
@@ -253,7 +256,7 @@ T = {
         'where': [
             ('终端', 'Claude Code 2.1.287+：信息栏、面板、状态行、提示、暂停的工具调用、命令。'),
             ('桌面版', 'Claude Desktop 的 Code 标签页，2.1.286+：同样的 mod，绘制为卡片、面板和提示。'),
-            ('其他', 'claude -p、SDK 和 VS Code 面板中钩子也会运行，但不绘制任何内容。'),
+            ('其他', 'claude -p 和 SDK 中钩子也会运行，但不绘制任何内容。'),
         ],
         'pc_h': '优点和不足',
         'pros_h': '优点', 'cons_h': '不足',
@@ -266,8 +269,8 @@ T = {
         'cons': [
             'mod 以你的权限运行；Bash 守卫是提醒，不是沙箱。',
             '会话中第一个 mod 会请求启用热重载。',
-            'mod 只在终端和桌面版 Code 标签页中绘制；在 VS Code 和 claude -p 中钩子照常运行，但不绘制。',
-            '在 Claude Code 修复之前，拦截 Bash 的 mod 会让 worktree 子代理中的 Bash 失效。',
+            'mod 在终端、桌面版 Code 标签页和 VS Code 扩展（扩展 2.1.299 起）中绘制；在 claude -p 中钩子照常运行，但不绘制。',
+            '据报告已在 2.1.288 中修复；在 2.1.287 及更早版本中，拦截 Bash 的 mod 会让 worktree 子代理中的 Bash 失效。',
         ],
         'inst_h': '安装',
         'inst': ['添加 marketplace（任意终端）', '安装插件', '重启 Claude Code，然后在任意会话中'],
@@ -338,7 +341,7 @@ h2 { margin: 0 0 12px; font-size: 32px; line-height: 1.2; letter-spacing: -0.02e
 .case .s { font-weight: 600; }
 .case .s::after { content: "  →  "; color: var(--muted); font-weight: 400; }
 .case .m { font-family: var(--mono); color: var(--accent); font-size: 15px; }
-.case .v { font-family: var(--mono); font-size: 14px; color: var(--muted); background: var(--panel-2); border-radius: 9px; padding: 9px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.case .v { font-family: var(--mono); font-size: 14px; color: var(--muted); background: var(--panel-2); border-radius: 9px; padding: 9px 12px; white-space: normal; overflow-wrap: anywhere; }
 .steps6 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
 .steps6 li { counter-increment: s; padding: 22px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
 .steps6 li::before { content: counter(s, decimal-leading-zero); display: block; font-family: var(--mono); color: var(--accent); font-size: 14px; margin-bottom: 10px; }
@@ -369,13 +372,13 @@ h2 { margin: 0 0 12px; font-size: 32px; line-height: 1.2; letter-spacing: -0.02e
 .steps p { margin: 0 0 8px; }
 .steps p::before { content: counter(i) ". "; color: var(--accent); font-weight: 700; }
 .cmd { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 10px 10px 10px 16px; }
-.cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 15px; }
+.cmd code { flex: 1; min-width: 0; overflow: visible; white-space: normal; overflow-wrap: anywhere; font-size: 15px; }
 .cmd code::before { content: "> "; color: var(--accent); }
 .cmd button { flex: none; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 .cmd button:hover { color: var(--text); border-color: var(--muted); }
 .say h3 { margin: 0 0 14px; font-size: 19px; }
 .say ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.say li { font-family: var(--mono); font-size: 15px; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
+.say li { font-family: var(--mono); font-size: 15px; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 details { border-bottom: 1px solid var(--line); max-width: 900px; }
 summary { cursor: pointer; padding: 18px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
 summary::-webkit-details-marker { display: none; }
@@ -510,7 +513,7 @@ def page(lang):
 <header>
   <div class="wrap bar">
     <a class="brand" href="{FILES[lang]}"><img src="icon-64.png" alt="" width="28" height="28" />givememod</a>
-    <nav aria-label="{E(t['nav'][0][1])}">{nav}</nav>
+    <nav aria-label="{E(t['nav_label'])}">{nav}</nav>
     <div class="langs">{langs}</div>
     <a class="gh" href="{REPO}"><span>GitHub</span></a>
   </div>
