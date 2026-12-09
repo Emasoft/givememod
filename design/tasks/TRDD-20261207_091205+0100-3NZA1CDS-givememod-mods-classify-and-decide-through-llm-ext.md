@@ -4,7 +4,7 @@ title: givememod mods classify and decide through llm-ext
 column: backburner
 status: tasked
 created: 2026-12-07T09:12:05+0100
-updated: 2026-12-07T21:13:25+0100
+updated: 2026-12-09T09:40:26+0100
 current-owner: main-agent@givememod
 created-by: main-agent@givememod
 task-type: docs
@@ -41,3 +41,9 @@ B17 in `plugins/givememod/skills/givememod/references/blocks.md` and step 3 of `
 ## Approval log
 
 - 2026-12-07T09:12:05+0100 — MANDATE issued by main-agent@givememod (min-approval-requirement: none). Pre-approved: issuer authority >= required approver. No approval request was sent.
+
+## Owner decisions 2026-12-09
+
+USER (verbatim): "ask the advisor about the classify method. you must be flexible in offering various solutions when implementing the mods, so multiple methods to access jev or llm-ext classifiers, or openrouter decision models, etc. but not so flexible to include everything. decide yourself after asking the advisor opinion."
+USER (verbatim): "you should integrate some informations from the skill /jevify that is like givememod but for jev and jev like classifiers. extract the informations that givememod could use to develop mods using jev."
+ADVISOR (2026-12-09): keep B17 at four routes (llm-ext classify default, $.jev.ask, $.decision.decide, one OpenRouter direct fetch); admission rule = ran on this machine, returns a distribution confident() can gate, distinct access path. Decide the $.model.classify exception and the decision-model keyless Claude fallback once, together. STATUS: pending route-check worker report; SKILL.md:49 and B17 currently state the exception as settled and are under review. Jevify digest in reports_dev/jevify-digest/ (8 ranked edits).
