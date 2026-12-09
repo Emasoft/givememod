@@ -41,9 +41,9 @@ Combine when several fit: one plugin, one `AbovePrompt` hook, one row per concer
 
 Before proposing, check what would stop it working here:
 
-- **Worktree subagents in use** (`Agent` with `isolation: "worktree"`): any mod that hooks `tool.call` on Bash (`risky-hold`, `turn-receipt`, the `starter` guard) makes their Bash calls refused ([#92533](https://github.com/anthropics/claude-code/issues/92533)). Propose something else or say it.
+- **Worktree subagents in use** (`Agent` with `isolation: "worktree"`) on Claude Code 2.1.287 and older: any mod that hooks `tool.call` on Bash (`risky-hold`, `turn-receipt`, the `starter` guard) makes their Bash calls refused ([#92533](https://github.com/anthropics/claude-code/issues/92533), closed 2026-11-15, reported fixed in 2.1.288 (not re-tested here)). On those builds propose something else or say it.
 - **Team or Enterprise sign-in, or managed settings**: installed mods' `classic.*`, `prompt.compose`, `prompt.section`, `prompt.context` hooks are skipped. Reach the model through `prompt.submit` or tool-result context (`techniques.md` §6).
-- **Where it must draw**: the terminal and the desktop Code tab draw; VS Code, `claude -p`, Remote Control views and cloud sessions do not. Sound plays only on macOS.
+- **Where it must draw**: the terminal, the desktop Code tab and the VS Code extension (from extension 2.1.299) draw; `claude -p`, Remote Control views and cloud sessions do not. Sound plays only on macOS.
 - **Windows**: match `PowerShell` beside `Bash`; run `.cmd` tools through `cmd /c`.
 
 For more ideas than the table: `landscape.md` (what 3,057 public mods do), `techniques.md` (how the good ones do it), `resources.md` (glyphs, palettes, icons, sprites, sounds, helper files to copy).

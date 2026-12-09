@@ -95,4 +95,4 @@ Condensed from the official docs (`official/interface.md`, `official/reference.m
 
 ## Where nothing draws
 
-`claude -p`, the SDK, the VS Code panel, cloud sessions, WSL sessions in the desktop app. A drawing mod should still do something there: a command's text (≤ 10 lines), a `$.ui.log` line, or step aside quietly. Detect with `$.session.surfaces()` (empty means headless) or `e.surface`.
+`claude -p`, the SDK, the VS Code panel before extension 2.1.299, cloud sessions, WSL sessions in the desktop app. A drawing mod should still do something there: a command's text (≤ 10 lines), a `$.ui.log` line, or step aside quietly. Detect with `$.session.surfaces()` (empty means headless) or `e.surface`.

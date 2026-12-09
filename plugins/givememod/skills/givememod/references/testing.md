@@ -6,7 +6,7 @@
 
 - A test gets `($, on)`. `$` is the engine. Hooks the test registers with `on` sit **beneath** the plugin, where Claude Code would be, and nothing is beneath them: a call they leave unanswered throws `no implementation for <event>`.
 - Answer `$` nouns with `{ value }`: `on('session.cwd', () => ({ value: '/repo' }))`. Answer events with their own result shape: `session.start` → `{ cwd }`, `turn.start` → `{ turnId }`, `turn.complete` → `{ text }`, `tool.call` → `{ result }` or `{ deny }`, `prompt.fill` → `{ isFilled: true }`.
-- `mock.store(on, entries)`, `mock.env(on, vars)`, `mock.clock(on, { now })` answer those nouns from memory. The clock moves only on `await clock.advance(ms)`; `await clock.settle()` resolves what is due now.
+- `mock.store(on, entries)`, `mock.env(on, vars)`, `mock.clock(on, { now })` answer those nouns from memory; `mock.session(on)` (2.1.293+) records the rows `$.session.append` added, read them with `appended()`. The clock moves only on `await clock.advance(ms)`; `await clock.settle()` resolves what is due now.
 - Plugins load at the test's first call on `$`: register the test's hooks first.
 - `test(name, { plugins, options, timeoutMs }, body)`: inline plugins beside yours (loaded from their `register` source alone, so write literals inside), `userConfig` values, a timeout (5 s default).
 

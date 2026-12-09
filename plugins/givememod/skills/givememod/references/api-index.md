@@ -1,6 +1,6 @@
 # API index
 
-Every event a hook can take, every `$` method and every field of `next`, one line each, from the types of Claude Code 2.1.293. The types file of the running build stays the authority: grep it for the name to read the full declaration and its examples. Rebuild this file after an update with `python scripts/api_index.py <types file>` in the repository.
+Every event a hook can take, every `$` method and every field of `next`, one line each, from the types of Claude Code 2.1.293. The types file of the running build stays the authority: grep it for the name to read the full declaration and its examples. Rebuild this file after an update with `python scripts/api_index.py <types file>` in the repository. Newer builds add more API (for example the `Placed` and `Backdrop` render sites, `$.ui.place`, `$.ui.backdrop`, `$.ui.notify`, `$.theme.set`); read the types of your build.
 
 ## Events (107)
 
@@ -198,7 +198,7 @@ Classic hook events (33), each `classic.<Name>` with the settings hook's input a
 | `$.http.fetch` | Fetches `url` through the host (never the plugin's own network) and resolves `{ status, ok, headers, text }` once the body is read. |
 | `$.process.run` | Runs a command on the host by its argument vector (no shell) and resolves `{ exitCode, stdout, stderr }` once it exits, any exit code. |
 | `$.process.spawn` | Starts a command on the host by its argument vector (no shell) and streams what it writes, piece by piece, then how it ended. |
-| `$.settings.read` | Resolves with the settings merged over every source, as the engine reads them, or with one source's settings as loaded (`{ source }`). |
+| `$.settings.read` | Resolves with the settings merged over every source, as the engine reads them, with one source's settings as loaded (`{ source }`), or with the value of one top-level key (`{ key }`). |
 | `$.env.get` | Resolves with the variable's value, or `undefined` when it is unset. |
 | `$.env.set` | Sets the variable for this process and everything it starts after, or unsets it when `value` is `undefined`. |
 

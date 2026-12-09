@@ -31,20 +31,20 @@ Merged from the official troubleshooting page, every community mod skill that do
 
 Claude Code loads `sec-default@builtin` ahead of every installed mod when the machine has managed settings or the person signs in with a Team or Enterprise plan. Its source ([mods/sec-default](https://github.com/anthropics/claude-code/tree/main/mods/sec-default)) moves these events past the user tier, so **an installed mod's hooks on them never run there**:
 
-`classic.*` (so `classic.SessionStart` restores after `/clear` do not run), `prompt.section`, `prompt.context`, `prompt.compose`, `skill.prompt`, `attribution.text`, `settings.read`.
+`classic.*` (so `classic.SessionStart` restores after `/clear` do not run), `prompt.section`, `prompt.context`, `prompt.compose`, `skill.prompt`, `attribution.text`, `settings.read`; per official `admin.md` ("Know which hooks of a user's mod don't run") also `prompt.attachment`, `session.compact`, `telemetry.log` (2.1.328+), and `session.append` with `door` = `attachment`, `hook-context` or `compaction`.
 
 What still reaches the model: `prompt.submit` context, tool-result `context`, `tool.describe`, deny text (see `techniques.md` §6). Restore after `/clear` lazily on `turn.start` as well. `claude plugin test` does not load the guard, so tests pass where the live session skips the hook.
 
-## Open issues that bite mods (checked open on 2026-10-11)
+## Issues that bite mods (state checked 2026-12-09)
 
 | Issue | Effect | Do |
 |---|---|---|
-| [#92533](https://github.com/anthropics/claude-code/issues/92533) | Any `tool.call` hook on `Bash` (a matcherless one too) makes every Bash call of an `Agent(isolation: "worktree")` subagent refused | Do not install Bash-hooking mods (guards, receipts) in sessions that use worktree subagents; say so in the mod's README |
+| [#92533](https://github.com/anthropics/claude-code/issues/92533) | Closed 2026-11-15, reported fixed in 2.1.288 (not re-tested here); on 2.1.287 and older, any `tool.call` hook on `Bash` (a matcherless one too) makes every Bash call of an `Agent(isolation: "worktree")` subagent refused | On 2.1.287 and older, do not install Bash-hooking mods (guards, receipts) in sessions that use worktree subagents; say so in the mod's README |
 | [#100837](https://github.com/anthropics/claude-code/issues/100837) | A headless 2.1.295 load (`claude -p --plugin-dir`) writes no `.claude-plugin/types/` | Type-check after an interactive load, or against the types file the `plugin-authoring` skill names; pin 2.1.293–2.1.294 in CI |
 | [#100797](https://github.com/anthropics/claude-code/issues/100797) | The desktop rebuilds an unchanged band `Svg` on every redraw: blank frame, SMIL restarts | Negative `begin` offsets (`techniques.md` §2) |
-| [#99395](https://github.com/anthropics/claude-code/issues/99395) | Desktop: the first click on a pane button only moves focus | Expect two clicks; make presses idempotent |
-| [#99423](https://github.com/anthropics/claude-code/issues/99423), [#99217](https://github.com/anthropics/claude-code/issues/99217) | The VS Code extension and Remote Control views (desktop, iOS) draw no mod UI | Fall back to `$.ui.toast` or command text |
-| [#101089](https://github.com/anthropics/claude-code/issues/101089), [#101090](https://github.com/anthropics/claude-code/issues/101090) | Desktop: a mod `Input` cannot be full width; mod text cannot be selected | Offer a copy button (`$.ui.copy`) |
+| [#99395](https://github.com/anthropics/claude-code/issues/99395) | Desktop before Claude Desktop 3.6556.1: the first click on a pane button only moves focus (closed 2026-10-23, reported fixed in 3.6556.1, not re-tested here) | On older desktop builds expect two clicks; make presses idempotent |
+| [#99423](https://github.com/anthropics/claude-code/issues/99423), [#99217](https://github.com/anthropics/claude-code/issues/99217) | Remote Control views (desktop, iOS) draw no mod UI (#99217, open). The VS Code extension draws mod UI from extension 2.1.299 (2.1.304 for a session that fetches no feature flags; official `interface.md`, "Draw in the VS Code extension"); #99423 is closed as a duplicate of #99045 | Fall back to `$.ui.toast` or command text in Remote Control views and older VS Code extensions |
+| [#101089](https://github.com/anthropics/claude-code/issues/101089), [#101090](https://github.com/anthropics/claude-code/issues/101090) | Desktop: a mod `Input` cannot be full width (#101089, open); mod text cannot be selected (#101090 closed as a duplicate of #100645, itself closed as not planned: text is still not selectable) | Offer a copy button (`$.ui.copy`) |
 
 ## The mod does not load
 
@@ -54,7 +54,7 @@ What still reaches the model: `prompt.submit` context, tool-result `context`, `t
 | `validate` passes but prints no `hooks:` line | same | same |
 | No mod loads at all | Claude Code < 2.1.287 (desktop < 2.1.286), `--safe-mode`, `--bare`, `disableAllHooks`, untrusted folder, org policy | `claude --version`; accept the trust prompt; `claude plugin test` in an empty folder prints the switch state |
 | `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS` advice | early-access flag, ignored since 2.1.287 | remove it; it no longer turns mods off either |
-| `Plugin name "claude-x" is reserved` | names starting `claude-`, `anthropic-`, `anthropics-`, `cc-plugin-` | name it for what it does |
+| `Plugin name "claude-x" is reserved` | names starting `claude-`, `anthropic-`, `anthropics-`, `cc-plugin-`; the exact names `claude`, `anthropic`, `anthropics`, `claude-code`, `claude-mods`; "official" beside "claude" or "anthropic" | name it for what it does |
 | `$.ui is used as a value` | `$` or a noun assigned, destructured or computed-indexed | write `$.noun.verb(...)` at each call site |
 | `$ is passed to "f", which is not a function declared at the top of this file` | `$` passed to a closure, method or imported function | hoist the helper to the top level of the same file; `read`/`update` are the allowed imports |
 | `on("x") is registered twice without a matcher` | two plain hooks on one event in one module | merge them, or give each a matcher |
@@ -189,7 +189,7 @@ What still reaches the model: `prompt.submit` context, tool-result `context`, `t
 | No `.claude-plugin/types/` after a headless load | 2.1.295 stopped writing them headless ([#100837](https://github.com/anthropics/claude-code/issues/100837)) | load interactively, or point tsc at the `plugin-authoring` types file |
 | `ui.find({ text })` matched the wrong node | it matches substrings and wrapper `Box`es too | anchor with `/^…$/` and add `type: 'Text'` |
 | A pane test throws at the bottom of the chain | nothing sits beneath `ui.render` in a test | a stub engine row: `on('ui.render', () => ENGINE_ROW)` |
-| `$.session.append` never reaches your test hook | the kit does not route it *(reported)* | keep that logic in a pure function and test it directly |
+| `$.session.append` never reaches your test hook | before 2.1.293 the kit did not route it | `mock.session(on)`, then `session.appended()` (2.1.293+); older: keep that logic in a pure function and test it directly |
 | Store writes leak between tests | the test's `$.store` is real unless mocked | `mock.store(on)` in every test |
 | Mods off in `claude plugin test` ("served off") | a remote rollout switch for that launch *(reported)* | run once with network access; `--debug-file` names it |
 
@@ -206,7 +206,7 @@ What still reaches the model: `prompt.submit` context, tool-result `context`, `t
 | An update reaches nobody | installed copies are cached by `version`; both `plugin.json` and the marketplace entry must change | bump both every release |
 | A running session keeps the old code after an update | a session keeps the copy it started with *(reported)* | `/reload-plugins`, or a new session; the desktop app needs a full restart |
 | `/radio`, `/bg`, `/recap`, `/agents` will not register | taken by built-ins or skills; a user skill of the same name takes it too | prefix command names with the mod's name |
-| Mods silently absent | `--safe-mode`, `--bare`, `claude -p` drawing, cloud sessions, Bedrock/Vertex/custom base URL *(reported)*, the VS Code panel | check where it must run before building it |
+| Mods silently absent | `--safe-mode`, `--bare`, `claude -p` drawing, cloud sessions, Bedrock/Vertex/custom base URL *(reported)*, the VS Code panel before extension 2.1.299 | check where it must run before building it |
 
 ## Stale claims (do not repeat them)
 

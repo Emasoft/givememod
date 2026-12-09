@@ -6,7 +6,7 @@ Everything in this skill was gathered on 2026-10-10/11 against Claude Code 2.1.2
 
 | What | Where | Refresh |
 |---|---|---|
-| Mods documentation (9 pages) | <https://code.claude.com/docs/en/plugins/mods/overview> and siblings | `curl -sL https://code.claude.com/docs/en/plugins/mods/<page>.md` for overview, create, events, interface, api, test, troubleshoot, admin, reference (also `gallery`) |
+| Mods documentation (10 pages) | <https://code.claude.com/docs/en/plugins/mods/overview> and siblings | `curl -sfL https://code.claude.com/docs/en/plugins/mods/<page>.md` for overview, create, events, interface, api, test, troubleshoot, admin, reference, gallery |
 | Full docs index | <https://code.claude.com/docs/llms.txt> | |
 | The built-in `plugin-authoring` skill | ships with Claude Code; `/plugin-authoring` or the Skill tool | writes this build's types file each time it loads |
 | Types of the running build | `<mod>/.claude-plugin/types/claude-code/index.d.ts` (written on every load), `claude-code-tools/index.d.ts`, `claude-code-mcp/index.d.ts` | load the mod once |
@@ -18,7 +18,7 @@ Everything in this skill was gathered on 2026-10-10/11 against Claude Code 2.1.2
 
 | Catalogue | Notes |
 |---|---|
-| [karanb192/awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods), site <https://mods.aidojo.si/> | nightly scanner: clones candidates, runs `claude plugin validate`, records hooks, `$` calls, reach, stars. Raw data: `gh api -H "Accept: application/vnd.github.raw" repos/karanb192/awesome-claude-code-mods/contents/data/mods.json` (≈ 9 MB) |
+| [karanb192/awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods), site <https://mods.aidojo.si/> | nightly scanner: clones candidates, runs `claude plugin validate`, records hooks, `$` calls, reach, stars. Raw data: `gh api -H "Accept: application/vnd.github.raw" repos/karanb192/awesome-claude-code-mods/contents/data/mods.json` (≈ 32 MB on 2026-12-09, grows with the catalogue) |
 | [wh000wh000/awesome-claude-mods](https://github.com/wh000wh000/awesome-claude-mods) | evidence-graded index, 20 languages |
 | [Singh-AP/awesome-claude-mods](https://github.com/Singh-AP/awesome-claude-mods) | tested one-command installs |
 | [saksham10arora-dotcom/awesome-claude-mods](https://github.com/saksham10arora-dotcom/awesome-claude-mods) | each entry validated, tagged with what it can touch |

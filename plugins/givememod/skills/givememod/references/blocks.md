@@ -162,7 +162,7 @@ on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
 - Matcher: a string, an array (`['Edit', 'Write']`) or a regex (`/^mcp__github__/`).
 - Paths: allow-list on `(await $.fs.stat(p, { resolve: true }))?.realPath` under a root resolved the same way; string matching is defeated by `..` and symlinks.
 - A regex over Bash text cannot see variables or files a script writes: it is a reminder, not a security boundary.
-- Any `tool.call` hook on `Bash` (a matcherless one too) breaks Bash inside `Agent(isolation: "worktree")` subagents ([#92533](https://github.com/anthropics/claude-code/issues/92533), open). Say so when proposing a Bash guard to someone who uses worktree subagents.
+- Any `tool.call` hook on `Bash` (a matcherless one too) breaks Bash inside `Agent(isolation: "worktree")` subagents ([#92533](https://github.com/anthropics/claude-code/issues/92533), closed 2026-11-15, reported fixed in 2.1.288 (not re-tested here)); on 2.1.287 and older, say so when proposing a Bash guard to someone who uses worktree subagents.
 - On Windows match `['Bash', 'PowerShell']`.
 - Template: `risky-hold`, `starter`.
 
@@ -468,7 +468,7 @@ on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
 
 - Branch on `e.surface` first: the element table can name an element the surface draws as nothing.
 - `Svg` needs `alt`, `width` and `height` in pixels (about 8 px per cell of `bodyColumns`); clicks inside it never reach the mod, so lay `Button`s over it.
-- VS Code, mobile and Remote Control views draw no mod UI: a toast or the command's text is the fallback.
+- Mobile and Remote Control views draw no mod UI (the VS Code extension draws it from extension 2.1.299; no hotkeys on its Buttons): a toast or the command's text is the fallback.
 
 ## B27. Tell the model without the system prompt
 

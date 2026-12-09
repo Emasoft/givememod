@@ -50,8 +50,8 @@ Where the built-in guard loads (Team or Enterprise sign-in, managed settings), a
 - Panes check `isPlaced` and fall back; drawing mods say what they do where nothing draws.
 - State in the right place (variable / `$.state` / `$.store`), lists capped, `$.store` writes caught.
 - Tests exist for every branch of a guard; `validate --strict` clean or each warning named.
-- Names legal (no `claude-` prefix); README says the Claude Code version it was tested on.
-- README lists the footprint `validate` prints (hooks, calls, env reads) and what leaves the machine; a mod that hooks Bash warns about worktree subagents ([#92533](https://github.com/anthropics/claude-code/issues/92533)).
+- Names legal (the reserved names and prefixes `claude plugin validate` refuses, see `gotchas.md`); README says the Claude Code version it was tested on.
+- README lists the footprint `validate` prints (hooks, calls, env reads) and what leaves the machine; a mod that hooks Bash warns about worktree subagents ([#92533](https://github.com/anthropics/claude-code/issues/92533), closed 2026-11-15, reported fixed in 2.1.288 (not re-tested here); on 2.1.287 and older the bug bites).
 - No `package.json` or lockfile in the shipped plugin folder (a marketplace install would run npm there *(reported)*).
 
 ## 5. Cost per turn and the prompt cache
