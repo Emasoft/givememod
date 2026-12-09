@@ -1,6 +1,6 @@
 # Templates
 
-Eleven small, complete mods to copy and adapt. Each folder is a plugin (`.claude-plugin/plugin.json`, `hooks/hooks.json`, `hooks/register.tsx`, `types/index.d.ts`, `tests/*.test.ts`) and passes `claude plugin validate` and `claude plugin test` on Claude Code 2.1.292. None calls a model; none adds text to the context on its own.
+Eleven small, complete mods to copy and adapt. Each folder is a plugin (`.claude-plugin/plugin.json`, `hooks/hooks.json`, `hooks/register.tsx`, `types/index.d.ts`, `tests/*.test.ts`) and passes `claude plugin validate` and `claude plugin test` on Claude Code 2.1.340 (validate prints one ICON_MISSING note about the optional plugin icon). None calls a model; none adds text to the context on its own.
 
 | Template | Shows | Events and calls | Toggle | Typical tweaks |
 |---|---|---|---|---|
