@@ -1,7 +1,7 @@
 {
   "name": "goal-pin",
   "version": "0.1.0",
-  "description": "Pin the goal of this conversation above the prompt with a timer: /goal <text> to set, /goal done to clear. Claude reads the goal once, when it is set",
+  "description": "Pin the goal of this conversation above the prompt with a timer: /pin-goal <text> to set, /pin-goal done to clear. Claude reads the goal once, when it is set",
   "author": { "name": "Emasoft" },
   "types": "./types/index.d.ts"
 }

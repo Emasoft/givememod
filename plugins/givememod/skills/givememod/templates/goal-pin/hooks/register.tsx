@@ -25,7 +25,7 @@ export const register: Register = on => {
     await restore($)
     $.clock.every(60_000, () => void update($, tick, n => n + 1).catch(() => {}))
     await $.command
-      .register({ name: 'goal', description: 'Pin the goal of this conversation above the prompt', argumentHint: '<text> | done', immediate: true })
+      .register({ name: 'pin-goal', description: 'Pin the goal of this conversation above the prompt', argumentHint: '<text> | done', immediate: true })
       .catch(() => {})
     return r
   })
@@ -40,7 +40,7 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'goal' }, async ($, e) => {
+  on('command.run', { command: 'pin-goal' }, async ($, e) => {
     const root = await $.session.root().catch(() => '')
     const text = e.args.trim()
     if (!text || text === 'done') {

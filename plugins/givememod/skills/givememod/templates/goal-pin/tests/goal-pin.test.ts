@@ -5,15 +5,15 @@ const BAND = {
   props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
 } as const
 
-test('/goal pins a goal with a timer and /goal done clears it', async ($, on) => {
+test('/pin-goal pins a goal with a timer and /pin-goal done clears it', async ($, on) => {
   mock.store(on, {})
   const clock = mock.clock(on, { now: 0 })
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.root', () => ({ value: '/repo' }))
-  on('command.register', () => ({ value: { command: 'goal' } }))
+  on('command.register', () => ({ value: { command: 'pin-goal' } }))
   on('ui.render', ($, e) => $.ui.resolve(e).Box({ children: [] }))
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
-  const set = await $.command.run({ command: 'goal', args: 'ship the login fix', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
+  const set = await $.command.run({ command: 'pin-goal', args: 'ship the login fix', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
   expect(set.text).toContain('ship the login fix')
   await clock.advance(5 * 60_000)
   for (const surface of ['terminal', 'desktop'] as const) {
@@ -22,7 +22,7 @@ test('/goal pins a goal with a timer and /goal done clears it', async ($, on) =>
     expect(await ui.find({ type: 'Text', text: /5m/ })).toBeDefined()
     await ui.unmount()
   }
-  const cleared = await $.command.run({ command: 'goal', args: 'done', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
+  const cleared = await $.command.run({ command: 'pin-goal', args: 'done', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
   expect(cleared.text).toBe('Goal cleared.')
 })
 
