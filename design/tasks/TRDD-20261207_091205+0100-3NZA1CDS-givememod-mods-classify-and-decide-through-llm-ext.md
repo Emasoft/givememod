@@ -4,7 +4,7 @@ title: givememod mods classify and decide through llm-ext
 column: backburner
 status: tasked
 created: 2026-12-07T09:12:05+0100
-updated: 2026-12-09T10:28:12+0100
+updated: 2026-12-10T08:48:38+0100
 current-owner: main-agent@givememod
 created-by: main-agent@givememod
 task-type: docs
@@ -32,7 +32,7 @@ B17 in `plugins/givememod/skills/givememod/references/blocks.md` and step 3 of `
 
 ## Open
 
-- [ ] Owner decision: keep or remove the `$.model.classify` exception (a mod kept inside the Claude account). It ships marked "pending the owner's confirmation".
+- [x] Owner decision: keep or remove the `$.model.classify` exception (a mod kept inside the Claude account). It ships marked "pending the owner's confirmation".
 - [ ] llm-ext 14.7.18 refuses `--profile free` on classify (Emasoft/llm-externalizer-plugin#36). B17 falls back to a user-added classifier profile on `perplexity/pplx-decider-v1.3:free`. Revisit when #36 ships.
 - [ ] B17 free check: replace "if it answers" with "exit 0 and a label in decision.rows[0]".
 - [x] Survey every installed plugin skill and doc for ways to call Jev or another classifier model, and add each to blocks.md B17
@@ -48,3 +48,4 @@ USER (verbatim): "ask the advisor about the classify method. you must be flexibl
 USER (verbatim): "you should integrate some informations from the skill /jevify that is like givememod but for jev and jev like classifiers. extract the informations that givememod could use to develop mods using jev."
 ADVISOR (2026-12-09): keep B17 at four routes (llm-ext classify default, $.jev.ask, $.decision.decide, one OpenRouter direct fetch); admission rule = ran on this machine, returns a distribution confident() can gate, distinct access path. Decide the $.model.classify exception and the decision-model keyless Claude fallback once, together. STATUS: pending route-check worker report; SKILL.md:49 and B17 currently state the exception as settled and are under review. Jevify digest in reports_dev/jevify-digest/ (8 ranked edits).
 DECIDED 2026-12-09 (agent, after the advisor, per the order above): B17 keeps four routes: llm-ext classify (default), $.jev.ask and $.decision.decide (kept at the owner request, NOT run here, read from source), direct $.http.fetch to https://openrouter.ai/api/alpha/decisions (one live call: HTTP 200, 0.25 s, about $0.000014, probabilities map returned, one saturated sample 1/0/0). Cut: the $.model.classify exception (bare label, no probabilities; engine type copies mention 2.1.332 at most, 2.1.340 types not checked) and decision-model keyless Claude fallback (one-hot, read from code, not run). api.typesafe.ai/v1/systemone, MCP jev, ScaleDown, qs.mjs/jgrep CLI: not tested, not offered. Jevify digest edits applied to B17 (named thresholds, question-design box, errors and retry, batching, request-hash cache). Evidence: reports_dev/classify-route-check, reports_dev/openrouter-decisions-probe, reports_dev/jevify-digest, reports_dev/b17-edit. Card stays backburner; boxes 1-3 not closed.
+RESOLVED 2026-12-10: the "STATUS: pending route-check worker report" sentence above and the keyless-fallback question under Done are superseded by the DECIDED entry (commit 3c3bbe2). Open box 1 ticked: the exception was removed. The jevify lines question-design.md:64-97 and :127 were read by the main agent and match B17.
