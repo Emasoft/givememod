@@ -25,3 +25,23 @@ test('Claude pins through its tool, the user through /pin, and both show in the 
     await ui.unmount()
   }
 })
+
+test('with /pin taken it answers /pinboard and leaves /pin to the other mod', async ($, on) => {
+  mock.store(on, {})
+  const toasts: string[] = []
+  on('session.start', ($, e) => ({ cwd: e.cwd }))
+  on('session.root', () => ({ value: '/repo' }))
+  on('tool.register', ($, e) => ({ value: { tool: `mcp__pinboard__${e.name}` } }))
+  on('command.register', ($, e) => (e.name === 'pin' ? { deny: 'taken' } : { value: { command: e.name } }))
+  on('ui.toast', ($, e) => {
+    toasts.push(e.text)
+    return { value: undefined }
+  })
+  on('command.run', () => ({ text: 'other mod' }))
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const run = (command: string) =>
+    $.command.run({ command, args: 'ship it', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
+  expect((await run('pinboard')).text).toContain('Pinned #1')
+  expect((await run('pin')).text).toBe('other mod')
+  expect(toasts.join()).toContain('use /pinboard')
+})
