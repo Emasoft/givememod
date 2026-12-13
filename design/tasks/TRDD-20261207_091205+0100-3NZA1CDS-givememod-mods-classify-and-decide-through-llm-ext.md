@@ -1,10 +1,10 @@
 ---
 trdd-id: 3NZA1CDS
 title: givememod mods classify and decide through llm-ext
-column: backburner
+column: blocked
 status: tasked
 created: 2026-12-07T09:12:05+0100
-updated: 2026-12-12T17:27:10+0100
+updated: 2026-12-13T03:09:23+0100
 current-owner: main-agent@givememod
 created-by: main-agent@givememod
 task-type: docs
@@ -15,6 +15,11 @@ mandated-by: none
 approved: true
 approval-judge: main-agent@givememod
 approval-datetime: 2026-12-07T09:12:05+0100
+pre-block-column: backburner
+unblock-when: [issue:Emasoft/llm-externalizer-plugin#36 closed]
+blocked-by: [gh:Emasoft/llm-externalizer-plugin#36]
+blocker-probe: gh issue view 36 --repo Emasoft/llm-externalizer-plugin --json state --jq .state
+blocker-holds-if: not-match:CLOSED
 ---
 
 # givememod mods classify and decide through llm-ext
@@ -50,3 +55,4 @@ ADVISOR (2026-12-09): keep B17 at four routes (llm-ext classify default, $.jev.a
 DECIDED 2026-12-09 (agent, after the advisor, per the order above): B17 keeps four routes: llm-ext classify (default), $.jev.ask and $.decision.decide (kept at the owner request, NOT run here, read from source), direct $.http.fetch to https://openrouter.ai/api/alpha/decisions (one live call: HTTP 200, 0.25 s, about $0.000014, probabilities map returned, one saturated sample 1/0/0). Cut: the $.model.classify exception (bare label, no probabilities; engine type copies mention 2.1.332 at most, 2.1.340 types not checked) and decision-model keyless Claude fallback (one-hot, read from code, not run). api.typesafe.ai/v1/systemone, MCP jev, ScaleDown, qs.mjs/jgrep CLI: not tested, not offered. Jevify digest edits applied to B17 (named thresholds, question-design box, errors and retry, batching, request-hash cache). Evidence: reports_dev/classify-route-check, reports_dev/openrouter-decisions-probe, reports_dev/jevify-digest, reports_dev/b17-edit. Card stays backburner; boxes 1-3 not closed.
 RESOLVED 2026-12-10: the "STATUS: pending route-check worker report" sentence above and the keyless-fallback question under Done are superseded by the DECIDED entry (commit 3c3bbe2). Open box 1 ticked: the exception was removed. The jevify lines question-design.md:64-97 and :127 were read by the main agent and match B17.
 CHECKED 2026-12-12 (agent, after the user's order: make B17 accurate): read jev 0.3.3 and decision-model 0.1.1 (hooks and types) and made three more live OpenRouter decisions calls (evidence: reports_dev/openrouter-decisions-probe/, files 20261212_17*). Findings: the jev mod's default typesafe/jev-1.13 is still served; an ambiguous choice came back 0.16/0.03/0.81 (the starting bar gives 'unknown'); noul and score answers come back as { type, noul } and { type, score, legend, probabilities, confidence }; decision-model returns the endpoint body unchecked, so B17 now reads r.answers?.kind. Commits 4beef01 and 6b05660 (the second corrects a wrong claim in the first). The two mods themselves are still NOT run: typing /decision ask <question> -- <state> once would run decision-model.
+RUN 2026-12-13 (agent, goal of 2026-12-13): jev 0.3.3 and decision-model 0.1.1 ran end to end through a scratch mod (Claude Code 2.1.346, OpenRouter key); this supersedes the NOT-run statements above. Found by running and type-checking, fixed in 6d3d8c3 and f2b91e2. The fresh-config default route answered, free-decider answered at cost 0, and --profile free is still refused by llm-ext 14.7.18. Also filed llm-externalizer-plugin#40 (refused --show flag). Evidence: reports_dev/b17-live/ and reports_dev/tsc/.
