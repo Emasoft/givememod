@@ -4,7 +4,7 @@ title: givememod mods classify and decide through llm-ext
 column: blocked
 status: tasked
 created: 2026-12-07T09:12:05+0100
-updated: 2026-12-13T03:30:20+0100
+updated: 2026-12-13T03:44:48+0100
 current-owner: main-agent@givememod
 created-by: main-agent@givememod
 task-type: docs
@@ -57,3 +57,4 @@ RESOLVED 2026-12-10: the "STATUS: pending route-check worker report" sentence ab
 CHECKED 2026-12-12 (agent, after the user's order: make B17 accurate): read jev 0.3.3 and decision-model 0.1.1 (hooks and types) and made three more live OpenRouter decisions calls (evidence: reports_dev/openrouter-decisions-probe/, files 20261212_17*). Findings: the jev mod's default typesafe/jev-1.13 is still served; an ambiguous choice came back 0.16/0.03/0.81 (the starting bar gives 'unknown'); noul and score answers come back as { type, noul } and { type, score, legend, probabilities, confidence }; decision-model returns the endpoint body unchecked, so B17 now reads r.answers?.kind. Commits 4beef01 and 6b05660 (the second corrects a wrong claim in the first). The two mods themselves are still NOT run: typing /decision ask <question> -- <state> once would run decision-model.
 RUN 2026-12-13 (agent, goal of 2026-12-13): jev 0.3.3 and decision-model 0.1.1 ran end to end through a scratch mod (Claude Code 2.1.346, OpenRouter key); this supersedes the NOT-run statements above. Found by running and type-checking, fixed in 6d3d8c3 and f2b91e2. The fresh-config default route answered, free-decider answered at cost 0, and --profile free is still refused by llm-ext 14.7.18. Also filed llm-externalizer-plugin#40 (refused --show flag). Evidence: reports_dev/b17-live/ and reports_dev/tsc/.
 RELEASED 2026-12-13: B17 shipped in givememod 1.1.0 (pushed to origin main at 62be391 and installed at user scope from the givememod marketplace). Box 2 is the only open item and waits on llm-externalizer-plugin#36.
+FACTS 2026-12-13: givememod 1.1.1 released and installed. The #36 fix exists but is unreleased: llm-externalizer commit 235965e5 on dev/after-14.3.0; its 14.8.0 publish waits on CPV (llm-externalizer board, owner answer of 2026-12-07). B17 already tries --profile free first, so it needs no change when that ships; tick box 2 after trying it on the released llm-ext.
