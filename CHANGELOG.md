@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-12-13
+
+- B17: a direct fetch gets its deadline from `$.http.fetch`'s `timeoutMs`, which cancels the request; the advice to race a `$.clock.after` timer was wrong. The route was run inside a mod.
+
 ## 1.1.0 — 2026-12-13
 
 - Docs and templates re-checked against Claude Code 2.1.340: closed issue states (#92533, #99395, VS Code drawing from extension 2.1.299), the guard-skipped events, `mock.session`, reserved plugin names, the `{ key }` form of `$.settings.read`, dead links, counts from `catalog/mods.tsv`; the templates' tests carry `isCollapsed` and `risky-hold`'s test answers `settings.read` with `{ value }`; `goal-pin`'s command is now `/pin-goal` because Claude Code ships its own `/goal` (the old name was refused); the `starter` guard also blocks `git push -f`; `scripts/api_index.py` fails with a message instead of overwriting `api-index.md` with empty tables.
