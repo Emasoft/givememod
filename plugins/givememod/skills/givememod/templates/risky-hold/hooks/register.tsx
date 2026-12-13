@@ -47,7 +47,8 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('tool.call', { tool: ['Bash', 'PowerShell'] }, async ($, e, next) => {
+  // The cast: a build without the PowerShell tool does not list it, and `tsc` rejects the bare name.
+  on('tool.call', { tool: ['Bash', 'PowerShell' as 'Bash'] }, async ($, e, next) => {
     const command = String((e as { command?: string }).command ?? '')
     const label = classify(command)
     if (!label) return next(e)
