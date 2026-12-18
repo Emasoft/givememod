@@ -4,7 +4,7 @@ title: givememod mods classify and decide through llm-ext
 column: blocked
 status: tasked
 created: 2026-12-07T09:12:05+0100
-updated: 2026-12-13T03:44:48+0100
+updated: 2026-12-18T14:55:10+0100
 current-owner: main-agent@givememod
 created-by: main-agent@givememod
 task-type: docs
@@ -20,9 +20,16 @@ unblock-when: [issue:Emasoft/llm-externalizer-plugin#36 closed]
 blocked-by: [gh:Emasoft/llm-externalizer-plugin#36]
 blocker-probe: gh issue view 36 --repo Emasoft/llm-externalizer-plugin --json state --jq .state
 blocker-holds-if: not-match:CLOSED
+implementation-commits: [ad0493c, b718008, a7c87cd, 9e66b9e, 3c3bbe2, cc3403d, 4beef01, 6b05660, 6bb43b0, 6d3d8c3, f2b91e2, 51af837]
 ---
 
 # givememod mods classify and decide through llm-ext
+
+## ⏵ STATE — READ THIS FIRST ON RESUME (authoritative; supersedes the body) — 2026-12-18
+
+Blocked on llm-externalizer-plugin#36 (OPEN, llm-ext 14.7.18). Released through givememod 1.1.2, pushed. The owner chose to wait for llm-ext 14.8.0 and change nothing in llm-externalizer.
+NEXT, once 14.8.0 is out: try --profile free on classify (commit 235965e5 is said to add it, not tried), then tick box 2 and close.
+Body lines saying the card stays backburner, or that work is not pushed, are outdated.
 
 ## User order (2026-12-07, verbatim)
 
