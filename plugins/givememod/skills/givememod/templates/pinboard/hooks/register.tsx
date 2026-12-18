@@ -27,7 +27,7 @@ async function add($: EngineInterface, kind: Pin['kind'], text: string): Promise
 }
 
 export const register: Register = on => {
-  let command = 'pin'   // the name the pinboard got at session.start
+  let command = ''   // the name the pinboard got; empty until a registration succeeds
   on('session.start', async ($, e, next) => {
     const r = await next(e)
     const saved = (await $.store.get(await storeKey($)).catch(() => undefined)) as Pin[] | undefined
@@ -43,11 +43,11 @@ export const register: Register = on => {
       isDeferred: false,
     }).catch(err => $.ui.log(`pinboard: pin tool not registered: ${String(err)}`, { to: 'debug' }))
     const spec = { description: 'Open the pinboard, or pin a note: /pin <text>', argumentHint: '[text]', immediate: true as const }
-    command = 'pin'
+    command = ''
     // Another mod may hold /pin: take /pinboard, so the band never points at that mod's command.
-    await $.command.register({ name: 'pin', ...spec }).catch(async () => {
-      command = 'pinboard'
+    await $.command.register({ name: 'pin', ...spec }).then(() => { command = 'pin' }).catch(async () => {
       await $.command.register({ name: 'pinboard', ...spec, description: 'Open the pinboard, or pin a note: /pinboard <text>' })
+      command = 'pinboard'
       $.ui.toast('pinboard: /pin is taken by another mod, use /pinboard')
     }).catch(err => $.ui.toast(`pinboard: no command registered: ${String(err)}`))
     return r
@@ -83,7 +83,7 @@ export const register: Register = on => {
     const below = await next(e)
     return (
       <Box flexDirection="column">
-        <Text dimColor wrap="truncate-end">{`Pins: ${open.length} open${todos ? ` · ${todos} todo` : ''} · /${command}`}</Text>
+        <Text dimColor wrap="truncate-end">{`Pins: ${open.length} open${todos ? ` · ${todos} todo` : ''}${command ? ` · /${command}` : ''}`}</Text>
         {below}
       </Box>
     )
@@ -94,7 +94,7 @@ export const register: Register = on => {
     const { Box, Text, Button } = $.ui.resolve(e)
     return (
       <Box flexDirection="column">
-        {list.length === 0 && <Text dimColor>{`No pins yet. Claude pins with its pin tool; you pin with /${command} text.`}</Text>}
+        {list.length === 0 && <Text dimColor>{`No pins yet. Claude pins with its pin tool${command ? `; you pin with /${command} text` : ''}.`}</Text>}
         {list.map(p => (
           <Box key={`row-${p.id}`} flexDirection="row" columnGap={1}>
             <Button

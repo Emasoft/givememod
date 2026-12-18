@@ -45,3 +45,21 @@ test('with /pin taken it answers /pinboard and leaves /pin to the other mod', as
   expect((await run('pin')).text).toBe('other mod')
   expect(toasts.join()).toContain('use /pinboard')
 })
+
+test('with both names refused the pane names no command', async ($, on) => {
+  mock.store(on, {})
+  const toasts: string[] = []
+  on('session.start', ($, e) => ({ cwd: e.cwd }))
+  on('session.root', () => ({ value: '/repo' }))
+  on('tool.register', ($, e) => ({ value: { tool: `mcp__pinboard__${e.name}` } }))
+  on('command.register', () => ({ deny: 'taken' }))
+  on('ui.toast', ($, e) => {
+    toasts.push(e.text)
+    return { value: undefined }
+  })
+  on('ui.render', ($, e) => $.ui.resolve(e).Box({ children: [] }))
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ plugin: 'pinboard', surface: 'terminal', ...PANE })
+  expect(await ui.find({ type: 'Text', text: /with its pin tool\.$/ })).toBeDefined()
+  expect(toasts.join()).toContain('no command registered')
+})

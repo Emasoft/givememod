@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.2 — 2026-12-18
+
+- `pinboard`: it records a command name only after that registration succeeds; with both `/pin` and `/pinboard` refused, the band and the pane name no command.
 ## 1.1.1 — 2026-12-13
 
 - B17: a direct fetch gets its deadline from `$.http.fetch`'s `timeoutMs`, which cancels the request; the advice to race a `$.clock.after` timer was wrong. The route was run inside a mod.
